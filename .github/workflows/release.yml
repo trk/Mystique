@@ -136,6 +136,7 @@ jobs:
 
           for SHA in $COMMITS; do
             TITLE=$(git log --format="%s" -n 1 "$SHA")
+            SAFE_TITLE=$(php -r '$t = (string) $argv[1]; echo (string) preg_replace("/(?<![A-Za-z0-9_`])(@[A-Za-z0-9_-]+:?)(?!`)/", "`$1`", $t);' -- "$TITLE")
             SHORT_SHA=$(git rev-parse --short "$SHA")
 
             LOGIN=$(gh api "repos/$REPO/commits/$SHA" --jq '.author.login // empty' 2>/dev/null || echo "")
@@ -144,9 +145,9 @@ jobs:
             fi
 
             if [[ "$LOGIN" == *" "* ]]; then
-              echo "* $TITLE by **$LOGIN** in $SHORT_SHA" >> release_notes.md
+              echo "* $SAFE_TITLE by **$LOGIN** in $SHORT_SHA" >> release_notes.md
             else
-              echo "* $TITLE by @$LOGIN in $SHORT_SHA" >> release_notes.md
+              echo "* $SAFE_TITLE by @$LOGIN in $SHORT_SHA" >> release_notes.md
             fi
           done
 
