@@ -1,0 +1,12 @@
+parameters:
+	level: 8
+	phpVersion: 80400
+	bootstrapFiles:
+		- tests/phpstan-bootstrap.php
+	paths:
+		- Mystique.module.php
+		- FieldtypeMystique.module.php
+		- InputfieldMystique.module.php
+		- MystiqueField.php
+		- src
+	treatPhpDocTypesAsCertain: false
