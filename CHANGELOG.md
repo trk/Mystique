@@ -1,5 +1,15 @@
 # Release notes for Mystique Module
 
+## v1.0.1
+
+### Fixed
+
+- Normalized camelCase/snake_case shorthand Inputfield types (`tinymce`, `ckeditor`, `asm_select`, `page_autocomplete`, `url`, `toggle_checkbox`, `icon_picker`, etc.) in `FormManager::normalizeInputfieldType()` so lowercase config shorthands resolve to the exact ProcessWire `Inputfield` class name
+
+### Added
+
+- Playwright E2E coverage verifying ProcessWire native `collapsedTabAjax` (Tab + AJAX load) and 0-item Repeater `+ Add New` AJAX item loading with upfront `InputfieldTinyMCE` asset preloading
+
 ## v1.0.0
 
 ### Changed

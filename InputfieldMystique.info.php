@@ -6,7 +6,7 @@ namespace ProcessWire;
 
 return [
 	'title' => 'Mystique',
-	'version' => 100,
+	'version' => 101,
 	'summary' => 'Provides dynamic config-driven form inputs for FieldtypeMystique in ProcessWire.',
 	'href' => 'https://github.com/trk/Mystique',
 	'author' => 'Iskender TOTOGLU @trk @ukyo',
