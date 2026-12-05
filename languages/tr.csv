@@ -1,0 +1,54 @@
+en,tr,description,file,hash
+"Import %s","%s İçe Aktar",,site/modules/Mystique/InputfieldMystique.module.php,78987f7c5cd05cf25a7ab4427e20a436
+"Paste in the data from an export.","Dışa aktarılan veriyi yapıştırın.",,site/modules/Mystique/InputfieldMystique.module.php,dce8c8fe6bdf804f2a98384dedea1360
+"Copy the export data from another field then paste into the box above with CTRL-V or CMD-V.","Başka bir alandan dışa aktarma verisini kopyalayın ve CTRL-V veya CMD-V ile yukarıdaki kutuya yapıştırın.",,site/modules/Mystique/InputfieldMystique.module.php,84c0f3b21cf19053f166cff68c5c178f
+"Export %s","%s Dışa Aktar",,site/modules/Mystique/InputfieldMystique.module.php,a01d467b7667e0d6849d8a835e0840b7
+"Copy and paste this data into the ""Import"" box of another installation.","Bu veriyi başka bir kurulumdaki ""İçe Aktar"" kutusuna kopyalayıp yapıştırın.",,site/modules/Mystique/InputfieldMystique.module.php,6af8cf07d769a110f0b2483692ef424c
+"Click anywhere in the box to select all export data. Once selected, copy the data with CTRL-C or CMD-C.","Tüm dışa aktarma verisini seçmek için kutunun herhangi bir yerine tıklayın. Seçildikten sonra CTRL-C veya CMD-C ile kopyalayın.",,site/modules/Mystique/InputfieldMystique.module.php,9d823cda278191490c2a99bbb912cc9d
+"Import payload exceeds the maximum allowed size.","İçe aktarma verisi izin verilen azami boyutu aşıyor.",,site/modules/Mystique/InputfieldMystique.module.php,08032f44f0507476ad9b7dd94fce3e6a
+"Import payload is not valid JSON.","İçe aktarma verisi geçerli bir JSON değil.",,site/modules/Mystique/InputfieldMystique.module.php,892240e49225196c5776f272a6b17fea
+"Disable fieldset?","Alan kümesi devre dışı bırakılsın mı?",,site/modules/Mystique/InputfieldMystique.module.php,e210660fc37f4cdadc8861feb539af15
+"When fieldset is disabled, the Mystique subfield inputs will not appear grouped in a surrounding fieldset.","Alan kümesi devre dışı bırakıldığında, Mystique alt alan girdileri çevreleyen bir alan kümesi içinde gruplanmış olarak görünmez.",,site/modules/Mystique/InputfieldMystique.module.php,b607cbc1a7aa29c0124e301c7fd41dcc
+"Instead, they will appear like regular fields outside of a fieldset.","Bunun yerine, bir alan kümesi dışında normal alanlar gibi görünürler.",,site/modules/Mystique/InputfieldMystique.module.php,e3f587ded27ab7f9f49aad1ac5226f42
+"Your Mystique field label, description and notes will also not appear.","Mystique alan etiketiniz, açıklamanız ve notlarınız da görünmez.",,site/modules/Mystique/InputfieldMystique.module.php,fcc83c6736922775bb4aa044002becc0
+"Entity encode output values","Çıktı değerlerini HTML varlık olarak kodla",,site/modules/Mystique/InputfieldMystique.module.php,a41b9d5f2c1c2cacf041d6a9941e99f7
+"Automatically HTML-entity-encode plain text subfields when page output formatting is enabled (HTML/RichText subfields are preserved).","Sayfa çıktı biçimlendirmesi etkinken düz metin alt alanlarını otomatik HTML varlık kodlar (HTML/Zengin metin alanları korunur).",,site/modules/Mystique/InputfieldMystique.module.php,8aaad5e90b25cf93b6113d60d54cf273
+"Enable automatic entity encoding","Otomatik HTML varlık kodlamayı etkinleştir",,site/modules/Mystique/InputfieldMystique.module.php,186469188bea593367ecd48b70a7cd73
+"Database column type","Veritabanı sütun tipi",,site/modules/Mystique/InputfieldMystique.module.php,4fd285f4c0dd28b1380d1c8c00dd0c8f
+"MySQL storage column type for the JSON payload.","JSON verisi için MySQL depolama sütun tipi.",,site/modules/Mystique/InputfieldMystique.module.php,a2c470f035b8887a3e410c7f6cdbfa6f
+Import,"İçe Aktar",,site/modules/Mystique/InputfieldMystique.module.php,72d6d7a1885885bb55a565fd1070581a
+"Allow importing values from another Mystique field","Başka bir Mystique alanından değer içe aktarmaya izin ver",,site/modules/Mystique/InputfieldMystique.module.php,45087ffd64519621b84a8e7190f4c3b9
+"Allow Importing","İçe Aktarmaya İzin Ver",,site/modules/Mystique/InputfieldMystique.module.php,c289d740aa14e71b3d688b6b4044e360
+Export,"Dışa Aktar",,site/modules/Mystique/InputfieldMystique.module.php,0095a9fa74d1713e43e370a7d7846224
+"Allow exporting values for import to another Mystique field","Başka bir Mystique alanına içe aktarmak için değer dışa aktarmaya izin ver",,site/modules/Mystique/InputfieldMystique.module.php,cba41af609efe753cf149dbfe86fa945
+"Allow Exporting","Dışa Aktarmaya İzin Ver",,site/modules/Mystique/InputfieldMystique.module.php,75338d922b5b435c4f63d2d0a81829bb
+"Use JSON string","JSON metni kullan",,site/modules/Mystique/InputfieldMystique.module.php,fc3aaf106f32b0cd6b64eb70eb983e4f
+"Use JSON string instead of a config file.","Yapılandırma dosyası yerine JSON metni kullanın.",,site/modules/Mystique/InputfieldMystique.module.php,c91a7df92b82031c4d34dcf076348981
+"JSON string","JSON metni",,site/modules/Mystique/InputfieldMystique.module.php,bcb3cf1e13e7d6b36eb6fe17394149b2
+Resource,Kaynak,,site/modules/Mystique/InputfieldMystique.module.php,be8545ae7ab0276e15898aae7acfbd7a
+"Example: Dive","Örnek: Derin Bakış",,site/modules/Mystique/configs/Mystique.example-dive.php,d247bfbddbd752dde031f6039bc88714
+Title,Başlık,,site/modules/Mystique/configs/Mystique.example-dive.php,b78a3223503896721cca1303f776159b
+"Checkbox test","Onay kutusu testi",,site/modules/Mystique/configs/Mystique.example-dive.php,4b513e2ede7073ade9670543d6f1e236
+Headline,"Üst Başlık",,site/modules/Mystique/configs/Mystique.example-dive.php,c6568e77f61109390e82d035aaacaef0
+Summary,Özet,,site/modules/Mystique/configs/Mystique.example-dive.php,290612199861c31d1036b185b4e69b75
+Fieldset,"Alan Kümesi",,site/modules/Mystique/configs/Mystique.example-dive.php,5b3a50aadfa94048d38820473b25ec57
+"Fieldset Description","Alan Kümesi Açıklaması",,site/modules/Mystique/configs/Mystique.example-dive.php,d37c96c8c69611c966f12ff34279adf8
+"Another Fieldset","Diğer Alan Kümesi",,site/modules/Mystique/configs/Mystique.example-dive.php,80fca0e7837fdc86ecb7f9a7c190473f
+Content,İçerik,,site/modules/Mystique/configs/Mystique.example-dive.php,f15c1cae7882448b3fb0404682e17e61
+"Are you ready for a Magic?","Sihire hazır mısınız?",,site/modules/Mystique/configs/Mystique.magician.php,f6a271c97abed375d84159afcf1dea39
+No,Hayır,,site/modules/Mystique/configs/Mystique.magician.php,bafd7322c6e97d25b6299b5d6fe8920b
+Yes,Evet,,site/modules/Mystique/configs/Mystique.magician.php,93cba07454f06a4a960172bbd6e2a435
+"Current page title: %s","Geçerli sayfa başlığı: %s",,site/modules/Mystique/configs/Mystique.magician.php,f07182e57f3617be5ab959afa6585800
+"Current field label: %s","Geçerli alan etiketi: %s",,site/modules/Mystique/configs/Mystique.magician.php,62b8b4eec40e20cef5abf69752648d1b
+"Do a Magic?","Sihir yapılsın mı?",,site/modules/Mystique/configs/Mystique.magician.php,56ab3874b8a3bc60e1ba9a2d261445ce
+"Authentication required.","Kimlik doğrulama gerekli.",,site/modules/Mystique/src/Files/MystiqueFileAjaxHandler.php,27d1d715bcd77c610edb102f776c63c6
+"File uploads are disabled in demo mode.","Demo modunda dosya yükleme devre dışıdır.",,site/modules/Mystique/src/Files/MystiqueFileAjaxHandler.php,750553c392521ed6606607125fa88b8f
+"Invalid or missing CSRF token.","Geçersiz veya eksik CSRF belirteci.",,site/modules/Mystique/src/Files/MystiqueFileAjaxHandler.php,0151edf6c2700825daa857fcd81f195e
+"Invalid Mystique upload target.","Geçersiz Mystique yükleme hedefi.",,site/modules/Mystique/src/Files/MystiqueFileAjaxHandler.php,54c2aa8cc667c4843f675af303c3cfb9
+"Target page or Mystique field not found.","Hedef sayfa veya Mystique alanı bulunamadı.",,site/modules/Mystique/src/Files/MystiqueFileAjaxHandler.php,42bbf27f2fab20c998f19aca1ae28deb
+"You do not have permission to edit this field.","Bu alanı düzenleme izniniz yok.",,site/modules/Mystique/src/Files/MystiqueFileAjaxHandler.php,e6df5f7cb1c3de5dc3849370787f5e1c
+"Target Mystique media subfield not found.","Hedef Mystique medya alt alanı bulunamadı.",,site/modules/Mystique/src/Files/MystiqueFileAjaxHandler.php,6ee423a8ae553da6eda56a0c2e4d837f
+"Target Mystique media inputfield is unavailable.","Hedef Mystique medya giriş alanı kullanılamıyor.",,site/modules/Mystique/src/Files/MystiqueFileAjaxHandler.php,1c2313dd1b359a7024053be903cb82b7
+"Added file: %s","Dosya eklendi: %s",,site/modules/Mystique/src/Files/MystiqueFileAjaxHandler.php,5720fe9efff2dc670bf6a101675218a6
+"No files were uploaded.","Hiç dosya yüklenmedi.",,site/modules/Mystique/src/Files/MystiqueFileAjaxHandler.php,20c6125376d8de28149d655c7cc25e32
+"Mystique field ""%1$s"" subfield ""%2$s"" collides with existing field ""%3$s"" — please rename one of them.","Mystique ""%1$s"" alanının ""%2$s"" alt alanı mevcut ""%3$s"" alanıyla çakışıyor — lütfen birini yeniden adlandırın.",,site/modules/Mystique/src/FormManager.php,80819295ab2758844654c6c99dfd9b6c

@@ -1,0 +1,54 @@
+en,fr,description,file,hash
+"Import %s","Importer %s",,site/modules/Mystique/InputfieldMystique.module.php,78987f7c5cd05cf25a7ab4427e20a436
+"Paste in the data from an export.","Collez les données provenant d'un export.",,site/modules/Mystique/InputfieldMystique.module.php,dce8c8fe6bdf804f2a98384dedea1360
+"Copy the export data from another field then paste into the box above with CTRL-V or CMD-V.","Copiez les données d'export d'un autre champ puis collez-les dans le champ ci-dessus avec CTRL-V ou CMD-V.",,site/modules/Mystique/InputfieldMystique.module.php,84c0f3b21cf19053f166cff68c5c178f
+"Export %s","Exporter %s",,site/modules/Mystique/InputfieldMystique.module.php,a01d467b7667e0d6849d8a835e0840b7
+"Copy and paste this data into the ""Import"" box of another installation.","Copiez et collez ces données dans le champ ""Importer"" d'une autre installation.",,site/modules/Mystique/InputfieldMystique.module.php,6af8cf07d769a110f0b2483692ef424c
+"Click anywhere in the box to select all export data. Once selected, copy the data with CTRL-C or CMD-C.","Cliquez n'importe où dans la zone pour sélectionner toutes les données d'export. Une fois sélectionnées, copiez-les avec CTRL-C ou CMD-C.",,site/modules/Mystique/InputfieldMystique.module.php,9d823cda278191490c2a99bbb912cc9d
+"Import payload exceeds the maximum allowed size.","Les données d'importation dépassent la taille maximale autorisée.",,site/modules/Mystique/InputfieldMystique.module.php,08032f44f0507476ad9b7dd94fce3e6a
+"Import payload is not valid JSON.","Les données d'importation ne sont pas un JSON valide.",,site/modules/Mystique/InputfieldMystique.module.php,892240e49225196c5776f272a6b17fea
+"Disable fieldset?","Désactiver le groupe de champs ?",,site/modules/Mystique/InputfieldMystique.module.php,e210660fc37f4cdadc8861feb539af15
+"When fieldset is disabled, the Mystique subfield inputs will not appear grouped in a surrounding fieldset.","Lorsque le groupe de champs est désactivé, les sous-champs Mystique ne s'affichent pas regroupés dans un cadre englobant.",,site/modules/Mystique/InputfieldMystique.module.php,b607cbc1a7aa29c0124e301c7fd41dcc
+"Instead, they will appear like regular fields outside of a fieldset.","Ils s'affichent plutôt comme des champs classiques en dehors d'un groupe de champs.",,site/modules/Mystique/InputfieldMystique.module.php,e3f587ded27ab7f9f49aad1ac5226f42
+"Your Mystique field label, description and notes will also not appear.","L'étiquette, la description et les notes de votre champ Mystique ne s'afficheront pas non plus.",,site/modules/Mystique/InputfieldMystique.module.php,fcc83c6736922775bb4aa044002becc0
+"Entity encode output values","Encoder les entités HTML en sortie",,site/modules/Mystique/InputfieldMystique.module.php,a41b9d5f2c1c2cacf041d6a9941e99f7
+"Automatically HTML-entity-encode plain text subfields when page output formatting is enabled (HTML/RichText subfields are preserved).","Encode automatiquement les sous-champs texte brut en entités HTML lorsque le formatage de sortie est activé (les sous-champs HTML/RichText sont préservés).",,site/modules/Mystique/InputfieldMystique.module.php,8aaad5e90b25cf93b6113d60d54cf273
+"Enable automatic entity encoding","Activer l'encodage automatique des entités",,site/modules/Mystique/InputfieldMystique.module.php,186469188bea593367ecd48b70a7cd73
+"Database column type","Type de colonne en base de données",,site/modules/Mystique/InputfieldMystique.module.php,4fd285f4c0dd28b1380d1c8c00dd0c8f
+"MySQL storage column type for the JSON payload.","Type de colonne MySQL utilisé pour stocker les données JSON.",,site/modules/Mystique/InputfieldMystique.module.php,a2c470f035b8887a3e410c7f6cdbfa6f
+Import,Importer,,site/modules/Mystique/InputfieldMystique.module.php,72d6d7a1885885bb55a565fd1070581a
+"Allow importing values from another Mystique field","Autoriser l'importation de valeurs depuis un autre champ Mystique",,site/modules/Mystique/InputfieldMystique.module.php,45087ffd64519621b84a8e7190f4c3b9
+"Allow Importing","Autoriser l'importation",,site/modules/Mystique/InputfieldMystique.module.php,c289d740aa14e71b3d688b6b4044e360
+Export,Exporter,,site/modules/Mystique/InputfieldMystique.module.php,0095a9fa74d1713e43e370a7d7846224
+"Allow exporting values for import to another Mystique field","Autoriser l'exportation de valeurs pour les importer dans un autre champ Mystique",,site/modules/Mystique/InputfieldMystique.module.php,cba41af609efe753cf149dbfe86fa945
+"Allow Exporting","Autoriser l'exportation",,site/modules/Mystique/InputfieldMystique.module.php,75338d922b5b435c4f63d2d0a81829bb
+"Use JSON string","Utiliser une chaîne JSON",,site/modules/Mystique/InputfieldMystique.module.php,fc3aaf106f32b0cd6b64eb70eb983e4f
+"Use JSON string instead of a config file.","Utiliser une chaîne JSON au lieu d'un fichier de configuration.",,site/modules/Mystique/InputfieldMystique.module.php,c91a7df92b82031c4d34dcf076348981
+"JSON string","Chaîne JSON",,site/modules/Mystique/InputfieldMystique.module.php,bcb3cf1e13e7d6b36eb6fe17394149b2
+Resource,Ressource,,site/modules/Mystique/InputfieldMystique.module.php,be8545ae7ab0276e15898aae7acfbd7a
+"Example: Dive","Exemple : Exploration",,site/modules/Mystique/configs/Mystique.example-dive.php,d247bfbddbd752dde031f6039bc88714
+Title,Titre,,site/modules/Mystique/configs/Mystique.example-dive.php,b78a3223503896721cca1303f776159b
+"Checkbox test","Test de case à cocher",,site/modules/Mystique/configs/Mystique.example-dive.php,4b513e2ede7073ade9670543d6f1e236
+Headline,Sous-titre,,site/modules/Mystique/configs/Mystique.example-dive.php,c6568e77f61109390e82d035aaacaef0
+Summary,Résumé,,site/modules/Mystique/configs/Mystique.example-dive.php,290612199861c31d1036b185b4e69b75
+Fieldset,"Groupe de champs",,site/modules/Mystique/configs/Mystique.example-dive.php,5b3a50aadfa94048d38820473b25ec57
+"Fieldset Description","Description du groupe de champs",,site/modules/Mystique/configs/Mystique.example-dive.php,d37c96c8c69611c966f12ff34279adf8
+"Another Fieldset","Autre groupe de champs",,site/modules/Mystique/configs/Mystique.example-dive.php,80fca0e7837fdc86ecb7f9a7c190473f
+Content,Contenu,,site/modules/Mystique/configs/Mystique.example-dive.php,f15c1cae7882448b3fb0404682e17e61
+"Are you ready for a Magic?","Êtes-vous prêt pour un peu de magie ?",,site/modules/Mystique/configs/Mystique.magician.php,f6a271c97abed375d84159afcf1dea39
+No,Non,,site/modules/Mystique/configs/Mystique.magician.php,bafd7322c6e97d25b6299b5d6fe8920b
+Yes,Oui,,site/modules/Mystique/configs/Mystique.magician.php,93cba07454f06a4a960172bbd6e2a435
+"Current page title: %s","Titre de la page actuelle : %s",,site/modules/Mystique/configs/Mystique.magician.php,f07182e57f3617be5ab959afa6585800
+"Current field label: %s","Étiquette du champ actuel : %s",,site/modules/Mystique/configs/Mystique.magician.php,62b8b4eec40e20cef5abf69752648d1b
+"Do a Magic?","Faire de la magie ?",,site/modules/Mystique/configs/Mystique.magician.php,56ab3874b8a3bc60e1ba9a2d261445ce
+"Authentication required.","Authentification requise.",,site/modules/Mystique/src/Files/MystiqueFileAjaxHandler.php,27d1d715bcd77c610edb102f776c63c6
+"File uploads are disabled in demo mode.","L'envoi de fichiers est désactivé en mode démo.",,site/modules/Mystique/src/Files/MystiqueFileAjaxHandler.php,750553c392521ed6606607125fa88b8f
+"Invalid or missing CSRF token.","Jeton CSRF invalide ou manquant.",,site/modules/Mystique/src/Files/MystiqueFileAjaxHandler.php,0151edf6c2700825daa857fcd81f195e
+"Invalid Mystique upload target.","Cible d'envoi Mystique invalide.",,site/modules/Mystique/src/Files/MystiqueFileAjaxHandler.php,54c2aa8cc667c4843f675af303c3cfb9
+"Target page or Mystique field not found.","Page cible ou champ Mystique introuvable.",,site/modules/Mystique/src/Files/MystiqueFileAjaxHandler.php,42bbf27f2fab20c998f19aca1ae28deb
+"You do not have permission to edit this field.","Vous n'avez pas l'autorisation de modifier ce champ.",,site/modules/Mystique/src/Files/MystiqueFileAjaxHandler.php,e6df5f7cb1c3de5dc3849370787f5e1c
+"Target Mystique media subfield not found.","Sous-champ média Mystique cible introuvable.",,site/modules/Mystique/src/Files/MystiqueFileAjaxHandler.php,6ee423a8ae553da6eda56a0c2e4d837f
+"Target Mystique media inputfield is unavailable.","Le champ média Mystique cible est indisponible.",,site/modules/Mystique/src/Files/MystiqueFileAjaxHandler.php,1c2313dd1b359a7024053be903cb82b7
+"Added file: %s","Fichier ajouté : %s",,site/modules/Mystique/src/Files/MystiqueFileAjaxHandler.php,5720fe9efff2dc670bf6a101675218a6
+"No files were uploaded.","Aucun fichier n'a été envoyé.",,site/modules/Mystique/src/Files/MystiqueFileAjaxHandler.php,20c6125376d8de28149d655c7cc25e32
+"Mystique field ""%1$s"" subfield ""%2$s"" collides with existing field ""%3$s"" — please rename one of them.","Le sous-champ ""%2$s"" du champ Mystique ""%1$s"" entre en conflit avec le champ existant ""%3$s"" — veuillez renommer l'un d'eux.",,site/modules/Mystique/src/FormManager.php,80819295ab2758844654c6c99dfd9b6c
