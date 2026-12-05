@@ -1,14 +1,33 @@
-
 /* Hide the wrapper when configured to do so */
-.InputfieldMystiqueHideWrap > .InputfieldHeader { 
-	display: none; 
+.InputfieldMystiqueHideWrap > .InputfieldHeader {
+	display: none;
 }
-.InputfieldMystiqueHideWrap > .InputfieldContent { 
-	padding: 0; 
+
+.InputfieldMystiqueHideWrap > .InputfieldContent {
+	padding: 0;
 }
+
 .InputfieldForm .InputfieldMystiqueHideWrap {
 	margin-bottom: 0;
 	border: none;
 	outline: none;
 }
 
+/* Inner Mystique tabs */
+.mystique-tabs {
+	margin-top: 0.5rem;
+}
+
+.mystique-tabs-nav {
+	margin-bottom: 1rem;
+}
+
+.mystique-tab-pane[hidden] {
+	display: none;
+}
+
+/* Read-only value summary */
+.mystique-render-value {
+	margin: 0;
+	padding-left: 1.25rem;
+}
