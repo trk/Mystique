@@ -1,0 +1,77 @@
+---
+title: Upgrading & Uninstalling
+description: Safely upgrade Mystique via Composer, ProcessWire Admin, or manual upload, and remove fields and media cleanly when uninstalling.
+---
+
+import { Steps, Tabs, TabItem, Aside } from '@astrojs/starlight/components';
+import NextSteps from '../../../components/NextSteps.astro';
+
+## Upgrading Mystique
+
+Always take a database backup (`php vendor/bin/wire db:backup`) before upgrading in production.
+
+<Tabs>
+  <TabItem label="Composer">
+    <Steps>
+    1. Update the package and refresh modules so ProcessWire flushes `Mystique.Resources` and runs `___upgrade()` automatically:
+
+       ```bash
+       composer update trk/mystique
+       php vendor/bin/wire module:refresh
+       ```
+    </Steps>
+  </TabItem>
+  <TabItem label="Admin">
+    <Steps>
+    1. Open **Setup -> Upgrades** (with `ProcessWireUpgrade`) or navigate to **Modules -> New** and use **Add Module from Directory** (`Mystique`), **Add Module from URL**, or **Add Module from Upload** (ZIP archive) to replace the module files.
+    2. Click **Modules -> Refresh** so ProcessWire detects the new version, flushes `WireCache`, and runs `___upgrade()` automatically.
+    </Steps>
+  </TabItem>
+  <TabItem label="Manual">
+    <Steps>
+    1. Replace `site/modules/Mystique/` with the new release directory.
+    2. Open **Modules -> Refresh** in the ProcessWire Admin (or run `php vendor/bin/wire module:refresh`).
+    </Steps>
+  </TabItem>
+</Tabs>
+
+## Uninstalling Mystique
+
+<Aside type="caution" title="Remove FieldtypeMystique Fields First">
+  ProcessWire prevents uninstalling `FieldtypeMystique` while any `Mystique` field still exists on your site. Export or back up page JSON values and `site/assets/files/mystique/` before deleting fields.
+</Aside>
+
+<Steps>
+1. **Remove `Mystique` fields from templates and delete them:**
+
+   Open **Setup -> Templates**, remove every `FieldtypeMystique` field from its templates, then delete each field under **Setup -> Fields**. Deleting a `FieldtypeMystique` field automatically purges its isolated files under `site/assets/files/mystique/` and clears `Mystique.Resources` cache entries.
+
+2. **Uninstall `Mystique` via ProcessWire Admin or CLI:**
+
+   Open **Modules -> Configure -> Mystique**, expand **Uninstall**, check **Uninstall**, and click **Submit**.
+
+   Or run via `processwire-console`:
+
+   ```bash
+   php vendor/bin/wire module:uninstall --name=Mystique
+   ```
+
+   Uninstalling `Mystique` automatically uninstalls `FieldtypeMystique` and `InputfieldMystique`.
+
+3. **Remove the Composer package (optional):**
+
+   ```bash
+   composer remove trk/mystique
+   ```
+</Steps>
+
+### What Uninstalling Preserves
+
+- Your project config files inside `site/templates/configs/` and `site/templates/configs/fieldsets/` are never deleted by uninstalling.
+
+<NextSteps
+  items={[
+    { title: 'Installation & Requirements', href: '/mystique/installation/', description: 'Reinstall Mystique via Composer, ProcessWire Admin, or manual upload.' },
+    { title: 'PHP API, Hooks & Troubleshooting', href: '/mystique/api-hooks-and-troubleshooting/', description: 'Review SubfieldMigrationTools::renameSubfieldData() for zero-loss schema refactoring.' },
+  ]}
+/>

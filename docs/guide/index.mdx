@@ -1,0 +1,56 @@
+---
+title: Mystique
+description: Config-driven dynamic field builder and queryable JSON storage module for ProcessWire 3 with reusable @fieldset partials, native Page/Image/File subfields, and multi-language selectors.
+---
+
+import { Card, CardGrid, Aside } from '@astrojs/starlight/components';
+import NextSteps from '../../../components/NextSteps.astro';
+
+**Mystique (`trk/mystique`)** lets you define groups of ProcessWire subfields in version-controlled PHP arrays, dynamic PHP Closures, JSON config files, or inline field JSON, and store their values in a single queryable JSON database column on any template.
+
+## What You Can Build
+
+<CardGrid>
+  <Card title="Zero-Table-Bloat Structured Fields" icon="database">
+    Replace dozens of one-off ProcessWire fields with a single `FieldtypeMystique` field backed by `LONGTEXT`, `MEDIUMTEXT`, `TEXT`, or native MySQL `JSON`.
+  </Card>
+  <Card title="Reusable @fieldset Partials" icon="puzzle">
+    Share address, pricing, SEO, or metadata fieldsets across resources with `fieldset`, `tab`, or `inline` layouts, automatic prefixing, overrides, and `showIf` rewriting.
+  </Card>
+  <Card title="Native ProcessWire Types" icon="seti:image">
+    Read real `Page`, `PageArray`, `Pageimage`, `Pageimages`, `Pagefile`, `Pagefiles`, and formatted `Datetime` objects directly from `$page->my_mystique`, including AJAX drag-and-drop uploads and RepeaterMatrix support.
+  </Card>
+  <Card title="Type-Aware JSON Selectors" icon="magnifier">
+    Query subfields directly with `$pages->find()` using numeric casts, `JSON_CONTAINS`, multi-language `COALESCE`, `!=`, empty checks, FULLTEXT search, and ProcessWire Lister integration.
+  </Card>
+</CardGrid>
+
+## Bundled Modules
+
+Installing `Mystique` automatically installs its companion modules and ships an IDE field helper:
+
+| Class | Role |
+| --- | --- |
+| `Mystique` | Core module (`autoload => true`, `singular => true`) exposing 23 `Mystique::*` Inputfield constants, `RepeaterAssetPreloader`, `MystiqueFileAjaxHandler`, and media/cache lifecycle hooks. |
+| `FieldtypeMystique` | Persists and queries structured subfield JSON, synchronizes values against live schemas, and exposes `MystiqueQueryEngine` and `SubfieldMigrationTools`. |
+| `InputfieldMystique` | Renders dynamic form controls, nested fieldsets, tabs, `showIf`/`requiredIf` dependencies, and optional JSON import/export panels inside the ProcessWire Page editor. |
+| `MystiqueField` | Companion `Field` subclass providing IDE `@property` autocompletion for all 9 Mystique field settings. |
+
+## Requirements at a Glance
+
+| Requirement | Version |
+| --- | --- |
+| PHP | `8.4+` |
+| ProcessWire | `3.0.210+` |
+| First-Party Module Dependencies | None (standalone module) |
+
+<Aside type="tip" title="Zero First-Party Dependencies">
+  `Mystique` works on any standard ProcessWire 3 site with zero React, Inertia, or Entries dependencies. It also ships `MystiqueFieldSchemaExtender` so [ProcessWire Boost](/processwire-boost/) automatically exposes expanded subfields in `.agents/map.json`.
+</Aside>
+
+<NextSteps
+  items={[
+    { title: 'Why Mystique?', href: '/mystique/why-mystique/', description: 'Compare native ProcessWire fields, Mystique JSON groups, and Entries collections.' },
+    { title: 'Installation & Requirements', href: '/mystique/installation/', description: 'Install Mystique via Composer, ProcessWire Admin, or manual upload.' },
+  ]}
+/>

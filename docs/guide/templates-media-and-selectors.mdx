@@ -1,0 +1,98 @@
+---
+title: Templates, Media & Selectors
+description: Read native ProcessWire types from MystiqueValue, work with HostPage images, files, Repeaters, and multi-language fields, and query JSON subfields with ProcessWire selectors.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import NextSteps from '../../../components/NextSteps.astro';
+
+## Native ProcessWire Return Types
+
+`MystiqueValue` respects `$page->of()` exactly like core ProcessWire fields:
+
+| Subfield Type | Output When `$page->of(false)` | Output When `$page->of(true)` |
+| --- | --- | --- |
+| `Mystique::PAGE` (`derefAsPage=0`) | `PageArray` | `PageArray` |
+| `Mystique::PAGE` (`derefAsPage=1`) | `Page\|false` | `Page\|false` |
+| `Mystique::PAGE` (`derefAsPage=2`) | `Page\|NullPage` | `Page\|NullPage` |
+| `Mystique::IMAGE` (`maxFiles=1`) | `Pageimages` | `Pageimage\|null` |
+| `Mystique::IMAGE` (`maxFiles!=1`) | `Pageimages` | `Pageimages` |
+| `Mystique::FILE` (`maxFiles=1`) | `Pagefiles` | `Pagefile\|null` |
+| `Mystique::FILE` (`maxFiles!=1`) | `Pagefiles` | `Pagefiles` |
+| `Mystique::DATETIME` | ISO-8601 (`Y-m-d` / `Y-m-d H:i:s`) | Formatted via `dateOutputFormat` |
+
+## Reading, Multi-Language & Helper Methods
+
+```php title="site/templates/yacht.php"
+<?php
+
+declare(strict_types=1);
+
+namespace ProcessWire;
+
+use Totoglu\Mystique\MystiqueValue;
+
+/** @var MystiqueValue $specs */
+$specs = $page->yacht_specs;
+
+// Multi-language values (falls back to default language automatically)
+$headline = $specs->getLanguageValue('headline');
+$turkishHeadline = $specs->getLanguageValue('headline', 'tr');
+
+// Option labels & presence checks
+$classLabel = $specs->optionLabel('yacht_class', (string) $specs->yacht_class);
+$allClasses = $specs->optionLabels('yacht_class');
+$hasBrochure = $specs->hasValue('brochure_pdf');
+
+// Export to PHP array or JSON
+$asArray = $specs->toArray();
+$asJson = $specs->toJson(pretty: true);
+```
+
+## Isolated HostPage Media, AJAX Uploads & Repeaters
+
+- **Isolated storage:** `Mystique::IMAGE` and `Mystique::FILE` subfields store uploads under `site/assets/files/mystique/{pageId}/{fieldName}/{subfieldName}/` via `MystiqueFilesManager` and `MystiqueFileHost`.
+- **Full native API:** Images support `size()`, `width()`, `height()`, `webp`, `focus()`, descriptions, and tags, plus drag-and-drop AJAX uploads (`InputfieldFileAjax=1`) inside the page editor.
+- **Repeater & RepeaterMatrix ready:** `RepeaterAssetPreloader` preloads required JS/CSS assets automatically so `Mystique` fields inside dynamically loaded Repeater and RepeaterMatrix items render and upload cleanly without page reloads.
+
+## Type-Aware ProcessWire Selectors (`MystiqueQueryEngine`)
+
+Query any subfield directly through `$pages->find()`, `$pages->findOne()`, or `$pages->count()`:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace ProcessWire;
+
+$pages = $this->wire()->pages;
+
+// Exact match & not-equal (LEFT JOIN IS NULL matches missing keys accurately)
+$exact = $pages->find('template=yacht, yacht_specs.yacht_class=gulet, limit=25');
+$notDraft = $pages->find('template=yacht, yacht_specs.yacht_class!=motoryacht, limit=25');
+
+// Numeric comparisons (CAST(... AS SIGNED/DECIMAL))
+$midRange = $pages->find('template=yacht, yacht_specs.pricing_weekly_rate>=15000, yacht_specs.pricing_weekly_rate<=30000, limit=25');
+
+// Multi-select & Page references (JSON_CONTAINS + scalar fallback)
+$byMarina = $pages->find('template=yacht, yacht_specs.home_marina=1042, limit=25');
+
+// Multi-language text search (COALESCE active language -> default language)
+$textMatch = $pages->find('template=yacht, yacht_specs.headline*=Gocek, limit=25');
+$allWords = $pages->find('template=yacht, yacht_specs.headline~=classic gulet, limit=25');
+
+// Empty checks (handles missing JSON keys and empty arrays via JSON_LENGTH)
+$missingPhoto = $pages->find('template=yacht, yacht_specs.hero_image="", limit=25');
+```
+
+<Aside type="tip" title="ProcessWire Lister & InputfieldSelector">
+  `FieldtypeMystique::___getSelectorInfo()` exposes every subfield's label, option list, and valid operators to ProcessWire's visual Lister and `InputfieldSelector` filters automatically.
+</Aside>
+
+<NextSteps
+  items={[
+    { title: 'PHP API, Hooks & Troubleshooting', href: '/mystique/api-hooks-and-troubleshooting/', description: 'Explore hooks, subfield rename migrations, localization, and troubleshooting.' },
+    { title: 'Permissions & Security', href: '/mystique/permissions-and-security/', description: 'Review SQL validation, AJAX upload guards, and XSS encoding.' },
+  ]}
+/>

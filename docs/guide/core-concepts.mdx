@@ -1,0 +1,52 @@
+---
+title: Core Concepts
+description: Learn how Mystique discovers PHP, Closure, and JSON resources, expands @fieldset partials, caches schemas in WireCache, and hydrates MystiqueValue objects.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import NextSteps from '../../../components/NextSteps.astro';
+
+`Mystique` separates **field schema definition** (resources on disk or inline JSON) from **persisted values** (one JSON column per `FieldtypeMystique` field).
+
+## Architecture Overview
+
+```mermaid
+flowchart LR
+    RES["Resource File (PHP Array / Closure / JSON) or Inline JSON"] --> REG["ResourceRegistry + FieldsetExpander"]
+    REG --> CACHE["WireCache (Mystique.Resources)"]
+    REG --> FORM["FormManager -> InputfieldMystique"]
+    FORM --> SLEEP["ValueSerializer + FieldtypeMystique::sleepValue"]
+    SLEEP --> DB["MySQL field_<name>.data (LONGTEXT / JSON)"]
+    DB --> WAKE["FieldtypeMystique::wakeupValue -> MystiqueValue"]
+    DB --> QUERY["MystiqueQueryEngine ($pages->find)"]
+```
+
+## Resource Discovery Locations
+
+`Totoglu\Mystique\Finder` and `ResourceRegistry` automatically discover resource files matching `Mystique.<name>.php` or `Mystique.<name>.json` in two places:
+
+- **Site templates:** `site/templates/configs/Mystique.<name>.{php,json}` (appears as `<Title> (templates)` with caller ID `templates.<name>`).
+- **Installed modules:** `site/modules/<Module>/configs/Mystique.<name>.{php,json}` (appears as `<Title> (<module>)` with caller ID `<module>.<name>`).
+
+Reusable partials live under `site/templates/configs/fieldsets/*.{php,json}` or `site/modules/*/configs/fieldsets/*.{php,json}` and are imported with `@fieldset:<name>`.
+
+## Static vs. Dynamic Resources & Caching
+
+- **Static PHP arrays, JSON files, and inline JSON:** Expanded once (including all transitive `@fieldset:` dependencies) and cached in `WireCache` under the `Mystique.Resources` namespace. Cache keys include `filemtime`, `filesize`, and the active language ID, so editing any resource or imported `@fieldset:` file invalidates the cache on the very next request.
+- **Dynamic PHP Closure resources:** Returning `static function (?Page $page = null, ?Field $field = null, ?MystiqueValue $value = null): array` runs live on every page edit and is never cached across pages or values.
+- **Schema synchronization:** Both `FieldtypeMystique::___wakeupValue()` and `___sleepValue()` synchronize stored JSON against the active schema: newly added subfields immediately receive their `defaultValue`, and removed subfields are dropped cleanly on save.
+
+## `MystiqueValue`
+
+Reading `$page->my_mystique` returns a `Totoglu\Mystique\MystiqueValue` (extending `ProcessWire\WireData`). Subfield access (`$page->my_mystique->headline`) automatically resolves native ProcessWire types (`Page`, `PageArray`, `Pageimage`, `Pagefile`, formatted `Datetime`, and active-language values) based on `$page->of()`.
+
+<Aside type="note" title="Isolated HostPage Media Storage">
+  Image and file subfields (`Mystique::IMAGE` and `Mystique::FILE`) store uploaded files inside isolated directories (`site/assets/files/mystique/{pageId}/{fieldName}/{subfieldName}/`) so they never collide with standard page file fields, while still supporting native `Pageimage::size()`, WebP/AVIF variations, and automatic cleanup on `Pages::deleted`, `Pages::cloned`, and `Fields::deleted`.
+</Aside>
+
+<NextSteps
+  items={[
+    { title: 'Installation & Requirements', href: '/mystique/installation/', description: 'Install Mystique via Composer, ProcessWire Admin, or manual upload.' },
+    { title: 'Resources, @fieldset & Controls', href: '/mystique/resources-fieldsets-and-controls/', description: 'Explore all 23 Inputfield constants, Closure resources, and @fieldset imports.' },
+  ]}
+/>

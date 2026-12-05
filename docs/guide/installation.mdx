@@ -1,0 +1,72 @@
+---
+title: Installation & Requirements
+description: Install Mystique via Composer, ProcessWire Admin (Modules -> New), or manual upload, and create your first FieldtypeMystique field.
+---
+
+import { Steps, Tabs, TabItem, Aside } from '@astrojs/starlight/components';
+import NextSteps from '../../../components/NextSteps.astro';
+
+Installing **Mystique (`trk/mystique`)** automatically installs its bundled companion modules `FieldtypeMystique` and `InputfieldMystique`.
+
+## Requirements
+
+| Component | Version |
+| --- | --- |
+| PHP | `8.4+` |
+| ProcessWire | `3.0.210+` |
+| First-Party Dependencies | None (standalone module) |
+
+## Install `Mystique`
+
+<Tabs>
+  <TabItem label="Composer">
+    <Steps>
+    1. Require the package from your project root:
+
+       ```bash
+       composer require trk/mystique
+       ```
+
+    2. Refresh modules and install `Mystique` via `processwire-console` (or **Modules -> Refresh** in Admin):
+
+       ```bash
+       php vendor/bin/wire module:refresh
+       php vendor/bin/wire module:install --name=Mystique
+       ```
+    </Steps>
+  </TabItem>
+  <TabItem label="Admin">
+    <Steps>
+    1. Log in as a superuser and navigate to **Modules -> New**.
+    2. Use **Add Module from Directory** (enter `Mystique`), **Add Module from URL**, or **Add Module from Upload** (ZIP archive).
+    3. Click **Modules -> Refresh**, locate **Mystique** under the **Site** tab, and click **Install**. `FieldtypeMystique` and `InputfieldMystique` are installed automatically.
+    </Steps>
+  </TabItem>
+  <TabItem label="Manual">
+    <Steps>
+    1. Download and extract the release archive into `site/modules/Mystique/`.
+    2. Open **Modules -> Refresh** in the ProcessWire Admin (or run `php vendor/bin/wire module:refresh`).
+    3. Click **Install** next to **Mystique** under **Modules -> Site**.
+    </Steps>
+  </TabItem>
+</Tabs>
+
+## Create Your First `Mystique` Field
+
+<Steps>
+1. Open **Setup -> Fields -> Add New**.
+2. Set **Type** to **Mystique** (`FieldtypeMystique`), enter a field name (for example `yacht_specs`), and click **Save**.
+3. Open the **Input** tab and select a discovered resource under **Resource** (for example `Example: Dive (mystique)` or your own `site/templates/configs/Mystique.*.php` file), or enable **Use JSON** to paste an inline JSON schema.
+4. Attach the field to any template under **Setup -> Templates**.
+</Steps>
+
+<Aside type="tip" title="Starter Configs Included">
+  `Mystique` ships two working sample resources inside `site/modules/Mystique/configs/` (`Mystique.example-dive.php` and the dynamic closure `Mystique.magician.php`) so you can test the editor immediately after installing.
+</Aside>
+
+<NextSteps
+  items={[
+    { title: '5-Minute Quickstart', href: '/mystique/quickstart/', description: 'Build the Aegean Voyages yacht specs resource and query it with selectors.' },
+    { title: 'Resources, @fieldset & Controls', href: '/mystique/resources-fieldsets-and-controls/', description: 'Review all 23 Inputfield constants, @fieldset options, and field settings.' },
+  ]}
+/>

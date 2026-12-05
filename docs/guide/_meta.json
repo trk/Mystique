@@ -1,0 +1,45 @@
+{
+  "slug": "mystique",
+  "title": "Mystique",
+  "version": "1.0.0",
+  "qualityGate": "v2",
+  "icon": "setting",
+  "vectorIcon": "settings-2",
+  "sidebar": [
+    {
+      "label": "Overview",
+      "items": [
+        { "label": "Introduction", "slug": "mystique" },
+        { "label": "Why Mystique?", "slug": "mystique/why-mystique" },
+        { "label": "Core Concepts", "slug": "mystique/core-concepts" }
+      ]
+    },
+    {
+      "label": "Get Started",
+      "items": [
+        { "label": "Installation & Requirements", "slug": "mystique/installation" },
+        { "label": "5-Minute Quickstart", "slug": "mystique/quickstart" },
+        { "label": "Permissions & Security", "slug": "mystique/permissions-and-security" },
+        { "label": "Upgrading & Uninstalling", "slug": "mystique/uninstalling" }
+      ]
+    },
+    {
+      "label": "Using Mystique",
+      "items": [
+        { "label": "Resources, @fieldset & Controls", "slug": "mystique/resources-fieldsets-and-controls" }
+      ]
+    },
+    {
+      "label": "Templates & Pages",
+      "items": [
+        { "label": "Templates, Media & Selectors", "slug": "mystique/templates-media-and-selectors" }
+      ]
+    },
+    {
+      "label": "Developers & Operations",
+      "items": [
+        { "label": "PHP API, Hooks & Troubleshooting", "slug": "mystique/api-hooks-and-troubleshooting" }
+      ]
+    }
+  ]
+}

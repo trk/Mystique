@@ -1,30 +1,56 @@
 # Release notes for Mystique Module
 
+## v1.0.0
+
+### Changed
+
+- Upgraded minimum requirements to PHP `>= 8.4` and ProcessWire `>= 3.0.210` with `declare(strict_types=1);` and full PHPStan Level 8 compliance
+- Migrated internal namespace to `Totoglu\Mystique` with single-point `WireClassLoader` registration in `Mystique.module.php`
+- Extracted module metadata into `Mystique.info.php`, `FieldtypeMystique.info.php`, and `InputfieldMystique.info.php`
+- Delegated `InputfieldMystique::___processInput()` to the real child `InputfieldWrapper` so all ProcessWire core and third-party Inputfields validate and sanitize natively
+- Updated `FieldtypeMystique::getDatabaseSchema()` to default to `LONGTEXT NOT NULL` with configurable `dataType` (`longtext`, `mediumtext`, `text`, `json`)
+- Refactored `InputfieldMystique.js` to use click event delegation for export selection and inner tab switching across Repeaters and AJAX loads
+
+### Added
+
+- Reusable `@fieldset:<name>` / `@fieldset:_<name>` composition (`FieldsetExpander`) supporting direct shorthand, map imports (`fieldset`/`tab`/`inline`), `prefix`, `exclude`, `overrides`, prefix-aware `showIf`/`requiredIf` rewriting, and circular import detection
+- `filemtime` + `filesize` + language-scoped `WireCache` resource caching (`ResourceRegistry`) with DB-to-schema synchronization (`ValueSerializer`) and live execution for dynamic Closure resources
+- HostPage-backed native `Mystique::IMAGE` (`Pageimage`/`Pageimages`) and `Mystique::FILE` (`Pagefile`/`Pagefiles`) support (`MystiqueFileHost`, `MystiqueFilesManager`, `MystiqueFileAjaxHandler`) with isolated disk storage, drag-and-drop AJAX upload (`InputfieldFileAjax=1`), image variations, and automatic delete/clone cleanup
+- Type-aware JSON selector engine (`MystiqueQueryEngine`) with numeric/date/multi-select/page/multi-language support, `LEFT JOIN ... IS NULL` for `!=` and empty queries, FULLTEXT pre-filtering, and Lister `___getSelectorInfo()` (`SelectorInfoBuilder`)
+- `RepeaterAssetPreloader` cascading `renderReady()` across `InputfieldRepeater`, `InputfieldRepeaterMatrix` (including per-type contexts), Tabs, and `collapsedYesAjax` fields
+- `useEntityEncode` + `$page->of(true)` output formatting, `___formatValue()`, `___markupValue()`, `___renderValue()`, `MystiqueValue` helpers (`hasValue()`, `label()`, `optionLabel()`, `optionLabels()`, `toArray()`, `toJson()`, `__toString()`), and transactional `renameSubfieldData()`
+- `MystiqueField.php`, `MystiqueFieldSchemaExtender`, 6-locale CSV packs (`en`, `tr`, `de`, `fr`, `es`, `ru`), Boost self-discovery docs, modern `.github/` workflows/templates, `.gitignore`, `.gitattributes`, and exhaustive Pest + Playwright E2E test suites
+
+### Fixed
+
+- Fixed GitHub Issue #4: `required` and `requiredIf` validation now enforces server-side rules and propagates ProcessWire error notices on blank submissions
+- Fixed GitHub Issue #21: PHP 8.4/8.5 implicit nullable deprecation on `InputfieldMystique::renderReady(?Inputfield $parent = null, $renderValueMode = false)`
+- Fixed SQL injection risk in JSON subfield selectors and selector injection risk in `InputfieldPage` hydration
+- Fixed `FieldtypeMystique::getBlankValue()` overwriting inline `useJson` definitions with `loadResource()`
+- Fixed `InputfieldMystique::___render()` returning `$this` instead of `''` and `'0'`/`0` values being coerced to `''`
+- Hardened resource discovery against symlinks/path traversal and enforced size/depth limits on JSON import payloads
+
+## v0.0.22
+
 ### Updated
 
-- Bug fixes
+- Fix deprecated error
 
-## v.0.0.22
-
-### Updated
-
-- Fix deprecated error 
-
-## v.0.0.21
+## v0.0.21
 
 ### Updated
 
 - Unused code cleanup
 - Allow to overwrite `hideWrap` by templates
 
-## v.0.0.20
+## v0.0.20
 
 ### Added
 
 - Support for Repeater field
 - Support for Hide Inputfield Wrapper
 
-## v.0.0.19
+## v0.0.19
 
 ### Updated
 
@@ -38,103 +64,8 @@
 ### Added
 
 - InputfieldPage fields returns Page, PageArray, NullPage or false values
-- getDataArray() for MystiqueValue class, return pure data array
+- `getDataArray()` for `MystiqueValue` class, return pure data array
 - Import and Export Mystique field values
 - Return `Closure` support for Mystique `php` configs
-- `FormManager` class for load and generate Mystique forms, It possible to use `FormManager` outside of `Mystique` module
-- `Finder` class for find `Mystique.*.php, mystique.*.php, Mystique.*.json, mystique.*.json` files
-
-## v.0.0.17
-
-### Added
-
-- `attrs`, `wrapAttrs` for multiple attributes, `attr`, `wrapAttr` for single attribute
-
-## v.0.0.16
-
-### Added
-
-- Module config `useGlob` for find config files
-
-## v.0.0.15
-
-### Fixed
-
-- Fix template context save, is current page null or not ?
-
-## v.0.0.14
-
-### Fixed
-
-- Fix template context save
-
-## v.0.0.13
-
-### Fixed
-
-- Fix getting overwritten inputfield config values
-
-## v.0.0.12
-
-### Fixed
-
-- Fix set language value for admin side
-- Fix don't check folders if name start with "." dot
-
-## v.0.0.11
-
-### Added
-
-- add support for `$page->mystiqueField->array();` and `$page->mystiqueField->json();`
-
-## v.0.0.10
-
-### Added
-
-- add support for `$page->setAndSave('yourfield', ['foo'=>'bar']);`
-
-## v.0.0.9
-
-### Added
-
-- add support for overwrite input field configs
-
-## v.0.0.8
-
-### Added
-
-- add finder function for different operation systems
-
-## v.0.0.7
-
--
-
-## v.0.0.6
-
-### Changed
-
-- rename `getResources()` as `resources($json = false)`
-- rename `getResource($name = '')` as `resource($name = '', $json = false)`
-- add option to input field, `use json string` instead of a `config file`
-
-## v.0.0.5
-
-- Fix inside repeater field usage
-
-## v.0.0.5
-
-- Fix module requires and installs
-
-## v.0.0.4
-
-- Update external usage
-
-## v.0.0.3
-
-- MystiqueFormManager re-written for use `$inputfield->set()` function
-
-## v.0.0.2
-
-- Initial commit
-
-## v.0.0.1
+- `FormManager` class for load and generate Mystique forms
+- `Finder` class for discovering Mystique config files
