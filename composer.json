@@ -1,19 +1,38 @@
 {
-    "name": "trk/mystique",
-    "description": "Mystique is a config file based field creation module for ProcessWire CMS/CMF by ALTI VE BIR IT.",
-    "type": "pw-module",
-    "keywords": ["processwire", "inputfield", "fieldtype", "dynamic", "builder", "form"],
-    "homepage": "https://github.com/trk/Mystique",
-    "license": "MIT",
-    "authors": [
-        {
-            "name": "Iskender TOTOGLU",
-            "email": "iskender@altivebir.com",
-            "homepage": "https://altivebir.com/"
-        }
-    ],
-    "require": {
-        "php": ">=7.0",
-        "hari/pw-module": "~1.0"
-    }
+	"name": "trk/mystique",
+	"description": "Config-driven dynamic field builder and JSON-backed storage module for ProcessWire CMS/CMF.",
+	"type": "pw-module",
+	"keywords": [
+		"processwire",
+		"inputfield",
+		"fieldtype",
+		"dynamic",
+		"builder",
+		"form",
+		"json"
+	],
+	"homepage": "https://github.com/trk/Mystique",
+	"license": "MIT",
+	"authors": [
+		{
+			"name": "Iskender TOTOGLU",
+			"email": "iskender@totoglu.com",
+			"homepage": "https://totoglu.com/"
+		}
+	],
+	"require": {
+		"php": ">=8.4",
+		"hari/pw-module": "~1.0"
+	},
+	"autoload": {
+		"psr-4": {
+			"Totoglu\\Mystique\\": "src/"
+		}
+	},
+	"config": {
+		"sort-packages": true,
+		"allow-plugins": {
+			"hari/pw-module": true
+		}
+	}
 }

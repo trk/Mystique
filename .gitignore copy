@@ -1,9 +1,0 @@
-.DS_Store?
-.DS_Store
-.idea
-.vscode
-node_modules
-dist
-.env
-.env.local
-.env.*.local

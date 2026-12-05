@@ -1,13 +1,65 @@
 name: 🐛 Bug Report
-description: ⚠️ NEVER report security issues, directly pm to me
-labels: Bug
+description: Report a reproducible bug in Mystique (never report security vulnerabilities publicly)
+labels: ["bug"]
 
 body:
   - type: input
-    id: affected-versions
+    id: mystique-version
     attributes:
-      label: Version(s) affected
-      placeholder: x.y.z
+      label: Mystique version
+      placeholder: e.g. 1.0.0
+    validations:
+      required: true
+  - type: input
+    id: processwire-version
+    attributes:
+      label: ProcessWire version
+      placeholder: e.g. 3.0.277
+    validations:
+      required: true
+  - type: input
+    id: php-version
+    attributes:
+      label: PHP version
+      placeholder: e.g. 8.4.6
+    validations:
+      required: true
+  - type: dropdown
+    id: database
+    attributes:
+      label: Database driver
+      options:
+        - MySQL / MariaDB
+        - SQLite
+        - PostgreSQL
+      default: 0
+    validations:
+      required: true
+  - type: input
+    id: database-version
+    attributes:
+      label: Database version
+      placeholder: e.g. MySQL 8.4, MariaDB 11.4, SQLite 3.46
+    validations:
+      required: false
+  - type: checkboxes
+    id: multi-language
+    attributes:
+      label: Multi-language
+      options:
+        - label: Multi-language support (LanguageSupport) is installed
+          required: false
+  - type: dropdown
+    id: component-area
+    attributes:
+      label: Affected Area
+      options:
+        - FieldtypeMystique / Storage & Selectors
+        - InputfieldMystique / Admin UI
+        - Config Resource Loading (PHP / JSON / Closure)
+        - FormManager / Dynamic Fields
+        - Import / Export & Multi-language
+      default: 0
     validations:
       required: true
   - type: textarea
@@ -22,9 +74,9 @@ body:
     attributes:
       label: How to reproduce
       description: |
-        ⚠️  This is the most important part of the report ⚠️
+        ⚠️ This is the most important part of the report ⚠️
         Without a way to easily reproduce your issue, there is little chance we will be able to help you and work on a fix.
-        Please, take the time to show us some code and/or config that is needed for others to reproduce the problem easily.
+        Please take the time to share the steps, code, or configuration needed to reproduce the problem.
     validations:
       required: true
   - type: textarea
@@ -32,7 +84,7 @@ body:
     attributes:
       label: Possible Solution
       description: |
-        Optional: only if you have suggestions on a fix/reason for the bug
+        Optional: only if you have suggestions on a fix/reason for the bug.
         Don't hesitate to create a pull request with your solution, it helps get faster feedback.
   - type: textarea
     id: additional-context
