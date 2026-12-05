@@ -119,6 +119,12 @@ test('FormManager prepares types, fallbacks, zero defaults, options lists, strin
 		->and($childInput->showIf)->toBe('meta_flag_100=1')
 		->and($childInput->requiredIf)->toBe('meta_flag_100=1, meta_zero_value_100>=0');
 
+	expect(FormManager::normalizeInputfieldType('tinymce'))->toBe('InputfieldTinyMCE')
+		->and(FormManager::normalizeInputfieldType('ckeditor'))->toBe('InputfieldCKEditor')
+		->and(FormManager::normalizeInputfieldType('asm_select'))->toBe('InputfieldAsmSelect')
+		->and(FormManager::normalizeInputfieldType('url'))->toBe('InputfieldURL')
+		->and(FormManager::normalizeInputfieldType('page_autocomplete'))->toBe('InputfieldPageAutocomplete');
+
 	$tabInput = $wrapper->getChildByName('meta_details_tab_100');
 	expect($tabInput)->toBeInstanceOf(InputfieldFieldset::class)
 		->and((bool) $tabInput->getSetting(FormManager::TAB_MARKER_SETTING))->toBeTrue();

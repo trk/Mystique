@@ -40,6 +40,31 @@ class FormManager extends Wire
 
 	public const string TAB_MARKER_SETTING = '_mystique_tab';
 
+	/** @var array<string, string> */
+	private const array SHORTHAND_TYPE_MAP = [
+		'tinymce' => 'InputfieldTinyMCE',
+		'ckeditor' => 'InputfieldCKEditor',
+		'asmselect' => 'InputfieldAsmSelect',
+		'asm_select' => 'InputfieldAsmSelect',
+		'pageautocomplete' => 'InputfieldPageAutocomplete',
+		'page_autocomplete' => 'InputfieldPageAutocomplete',
+		'pagelistselect' => 'InputfieldPageListSelect',
+		'page_list_select' => 'InputfieldPageListSelect',
+		'pagelistselectmultiple' => 'InputfieldPageListSelectMultiple',
+		'page_list_select_multiple' => 'InputfieldPageListSelectMultiple',
+		'togglecheckbox' => 'InputfieldToggleCheckbox',
+		'toggle_checkbox' => 'InputfieldToggleCheckbox',
+		'fonticonpicker' => 'InputfieldFontIconPicker',
+		'iconpicker' => 'InputfieldFontIconPicker',
+		'icon_picker' => 'InputfieldFontIconPicker',
+		'selectmultiple' => 'InputfieldSelectMultiple',
+		'select_multiple' => 'InputfieldSelectMultiple',
+		'url' => 'InputfieldURL',
+		'fieldsettabopen' => 'InputfieldFieldsetTabOpen',
+		'fieldsettabclose' => 'InputfieldFieldsetTabClose',
+		'fieldsetclose' => 'InputfieldFieldsetClose',
+	];
+
 	/**
 	 * @var array{
 	 *     fields: array<string|int, mixed>,
@@ -189,18 +214,26 @@ class FormManager extends Wire
 	}
 
 	/**
-	 * Normalize shorthand inputfield types (e.g. "text" -> "InputfieldText").
+	 * Normalize shorthand inputfield types (e.g. "text" -> "InputfieldText", "tinymce" -> "InputfieldTinyMCE").
 	 */
 	public static function normalizeInputfieldType(string $type): string
 	{
-		if (strtolower($type) === 'tab') {
+		$trimmed = trim($type);
+		$lower = strtolower($trimmed);
+		if ($lower === 'tab') {
 			return 'tab';
 		}
-		if (!str_starts_with($type, 'Inputfield')) {
-			return 'Inputfield' . ucfirst($type);
+
+		$shortKey = str_starts_with($lower, 'inputfield') ? substr($lower, strlen('inputfield')) : $lower;
+		if (isset(self::SHORTHAND_TYPE_MAP[$shortKey])) {
+			return self::SHORTHAND_TYPE_MAP[$shortKey];
 		}
 
-		return $type;
+		if (!str_starts_with($trimmed, 'Inputfield')) {
+			return 'Inputfield' . ucfirst($trimmed);
+		}
+
+		return $trimmed;
 	}
 
 	/**

@@ -8,6 +8,7 @@ interface ProvisionedEnv {
 	fieldId: number;
 	fieldName: string;
 	ajaxFieldName: string;
+	tabAjaxFieldName: string;
 	repeaterFieldName: string;
 	templateName: string;
 	fieldsetFile: string;
@@ -26,6 +27,7 @@ test.describe('Mystique: Admin Page Edit, Field Setup, @fieldset:, Live Image Up
 			$suffix = substr(bin2hex(random_bytes(4)), 0, 8);
 			$fieldName = 'mystique_e2e_' . $suffix;
 			$ajaxFieldName = 'mystique_e2e_ajax_' . $suffix;
+			$tabAjaxFieldName = 'mystique_e2e_tab_' . $suffix;
 			$repeaterFieldName = 'mystique_e2e_rep_' . $suffix;
 			$templateName = 'mystique_e2e_tpl_' . $suffix;
 			$fieldsetName = 'mystique_e2e_fs_' . $suffix;
@@ -116,10 +118,27 @@ test.describe('Mystique: Admin Page Edit, Field Setup, @fieldset:, Live Image Up
 				'title' => 'AJAX Schema',
 				'fields' => [
 					'ajax_note' => ['label' => 'AJAX Note', 'type' => 'text'],
+					'ajax_body' => ['label' => 'AJAX Body', 'type' => 'tinymce', 'type_fallback' => 'textarea'],
 				],
 			], JSON_THROW_ON_ERROR));
 			$af->save();
 			$af = $wire->fields->get($ajaxFieldName);
+
+			$taf = $wire->fields->makeItem(['type' => 'FieldtypeMystique', 'id' => 0, 'flags' => 0]);
+			$taf->name = $tabAjaxFieldName;
+			$taf->label = 'E2E Tab AJAX Mystique Field';
+			$taf->collapsed = \\ProcessWire\\Inputfield::collapsedTabAjax;
+			$taf->set('tabLabel', 'Mystique Tab AJAX');
+			$taf->set('useJson', true);
+			$taf->set('jsonString', json_encode([
+				'title' => 'Tab AJAX Schema',
+				'fields' => [
+					'tab_note' => ['label' => 'Tab AJAX Note', 'type' => 'text'],
+					'tab_body' => ['label' => 'Tab AJAX Body', 'type' => 'tinymce', 'type_fallback' => 'textarea'],
+				],
+			], JSON_THROW_ON_ERROR));
+			$taf->save();
+			$taf = $wire->fields->get($tabAjaxFieldName);
 
 			$repType = $wire->modules->get('FieldtypeRepeater');
 			$rf = new \\ProcessWire\\Field();
@@ -139,6 +158,7 @@ test.describe('Mystique: Admin Page Edit, Field Setup, @fieldset:, Live Image Up
 			$fg->add($wire->fields->get('title'));
 			$fg->add($f);
 			$fg->add($af);
+			$fg->add($taf);
 			$fg->add($rf);
 			$fg->save();
 
@@ -162,6 +182,7 @@ test.describe('Mystique: Admin Page Edit, Field Setup, @fieldset:, Live Image Up
 				'fieldId' => (int) $f->id,
 				'fieldName' => $fieldName,
 				'ajaxFieldName' => $ajaxFieldName,
+				'tabAjaxFieldName' => $tabAjaxFieldName,
 				'repeaterFieldName' => $repeaterFieldName,
 				'templateName' => $templateName,
 				'fieldsetFile' => $fieldsetFile,
@@ -181,7 +202,7 @@ test.describe('Mystique: Admin Page Edit, Field Setup, @fieldset:, Live Image Up
 			if ($tpl) { $wire->templates->delete($tpl); }
 			$fg = $wire->fieldgroups->get(${JSON.stringify(env.templateName)});
 			if ($fg) { $wire->fieldgroups->delete($fg); }
-			foreach ([${JSON.stringify(env.repeaterFieldName)}, ${JSON.stringify(env.ajaxFieldName)}, ${JSON.stringify(env.fieldName)}] as $fn) {
+			foreach ([${JSON.stringify(env.repeaterFieldName)}, ${JSON.stringify(env.tabAjaxFieldName)}, ${JSON.stringify(env.ajaxFieldName)}, ${JSON.stringify(env.fieldName)}] as $fn) {
 				$f = $wire->fields->get($fn);
 				if ($f) { $wire->fields->delete($f); }
 			}
@@ -326,6 +347,64 @@ test.describe('Mystique: Admin Page Edit, Field Setup, @fieldset:, Live Image Up
 			.withTags(['wcag2a', 'wcag2aa'])
 			.analyze();
 		expect(axe.violations).toEqual([]);
+
+		tracker.assertNoErrors();
+	});
+
+	test('loads ProcessWire collapsedTabAjax Mystique tab and 0-item Repeater AJAX item with preloaded TinyMCE assets and persists values', async ({ page }) => {
+		const tracker = attachRuntimeErrorTracker(page);
+
+		await page.goto(getAdminUrl(`page/edit/?id=${env.pageId}`));
+		await expect(page.locator('#ProcessPageEdit')).toBeVisible();
+
+		// 1. Verify InputfieldTinyMCE assets were preloaded upfront before any AJAX tab or Repeater item opens
+		const tinyMcePreloaded = await page.evaluate(() => {
+			return typeof (window as unknown as Record<string, unknown>).InputfieldTinyMCE !== 'undefined';
+		});
+		expect(tinyMcePreloaded).toBe(true);
+
+		// 2. Click ProcessWire's native collapsedTabAjax tab and wait for AJAX load
+		const pwAjaxTab = page.locator('#PageEditTabs a, .WireTabs a').filter({ hasText: 'Mystique Tab AJAX' }).first();
+		await expect(pwAjaxTab).toBeVisible();
+		await pwAjaxTab.click();
+
+		const tabNoteInput = page.locator(`input[name="${env.tabAjaxFieldName}_tab_note"]`);
+		await expect(tabNoteInput).toBeVisible({ timeout: 10000 });
+		await tabNoteInput.fill('Tab AJAX Persisted Value');
+
+		// Save and verify persistence in MySQL
+		await Promise.all([
+			page.waitForURL(/[?&]s=1\b/, { timeout: 15000 }),
+			page.locator('#submit_save').first().click(),
+		]);
+		await page.waitForLoadState('networkidle');
+
+		const tabCheck = runWirePhp<{ tabNote: string }>(`
+			$p = $wire->pages->get(${env.pageId});
+			$p->of(false);
+			$mv = $p->get(${JSON.stringify(env.tabAjaxFieldName)});
+			echo json_encode(['tabNote' => (string) $mv->get('tab_note')]);
+		`);
+		expect(tabCheck.tabNote).toBe('Tab AJAX Persisted Value');
+
+		// 3. Switch back to the Content tab, click "+ Add New" on the 0-item Repeater, and verify AJAX-loaded Mystique subfield opens cleanly
+		const contentTab = page.locator('#PageEditTabs a, .WireTabs a').filter({ hasText: 'Content' }).first();
+		if (await contentTab.count()) {
+			await contentTab.click();
+		}
+		const addNewLink = page.locator(`#wrap_Inputfield_${env.repeaterFieldName} .InputfieldRepeaterAddLink`).first();
+		await expect(addNewLink).toBeVisible();
+		await addNewLink.click();
+
+		const repeaterItem = page.locator(`#wrap_Inputfield_${env.repeaterFieldName} .InputfieldRepeaterItem:not(.InputfieldRepeaterNewItem)`).first();
+		await expect(repeaterItem).toBeVisible({ timeout: 10000 });
+
+		const repeaterMystiqueHeader = repeaterItem.locator(`[id^="wrap_Inputfield_${env.ajaxFieldName}_repeater"] > .InputfieldHeader`).first();
+		await expect(repeaterMystiqueHeader).toBeVisible({ timeout: 10000 });
+		await repeaterMystiqueHeader.click();
+
+		const repeaterMystiqueInput = repeaterItem.locator(`input[name^="${env.ajaxFieldName}_repeater"][name$="_ajax_note"]`).first();
+		await expect(repeaterMystiqueInput).toBeVisible({ timeout: 10000 });
 
 		tracker.assertNoErrors();
 	});
