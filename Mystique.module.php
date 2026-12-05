@@ -1,79 +1,160 @@
 <?php
 
+declare(strict_types=1);
+
 namespace ProcessWire;
 
+use Totoglu\Mystique\Form\RepeaterAssetPreloader;
+use Totoglu\Mystique\Files\MystiqueFileAjaxHandler;
+use Totoglu\Mystique\Files\MystiqueFilesManager;
+
 /**
- * Class Mystique
- *
- * @author			: İskender TOTOĞLU, @ukyo (community), @trk (Github)
- * @website			: https://www.altivebir.com
- *
- * @package Altivebir\Mystique
+ * Core Mystique module registering the `Totoglu\Mystique` namespace, Inputfield type constants,
+ * Repeater/RepeaterMatrix asset preloading, HostPage AJAX file uploads, and cache/file lifecycle hooks.
  */
 class Mystique extends WireData implements Module
 {
+	public const string FIELDSET = 'InputfieldFieldset';
 
-    const FIELDSET = 'InputfieldFieldset';
+	public const string TAB = 'tab';
 
-    const MARKUP = 'InputfieldMarkup';
+	public const string MARKUP = 'InputfieldMarkup';
 
-    const TEXT = 'InputfieldText';
+	public const string TEXT = 'InputfieldText';
 
-    const TEXTAREA = 'InputfieldTextarea';
+	public const string TEXTAREA = 'InputfieldTextarea';
 
-    const CHECKBOX = 'InputfieldCheckbox';
+	public const string TINYMCE = 'InputfieldTinyMCE';
 
-    const TOGGLE = 'InputfieldToggle';
+	public const string CKEDITOR = 'InputfieldCKEditor';
 
-    const TOGGLE_CHECKBOX = 'InputfieldToggleCheckbox';
+	public const string CHECKBOX = 'InputfieldCheckbox';
 
-    const SELECT = 'InputfieldSelect';
+	public const string CHECKBOXES = 'InputfieldCheckboxes';
 
-    const INTEGER = 'InputfieldInteger';
+	public const string RADIOS = 'InputfieldRadios';
 
-    const IMAGE = 'InputfieldImage';
+	public const string TOGGLE = 'InputfieldToggle';
 
-    const ICON_PICKER = 'InputfieldFontIconPicker';
+	public const string TOGGLE_CHECKBOX = 'InputfieldToggleCheckbox';
 
-    const ICON = 'InputfieldIcon';
+	public const string SELECT = 'InputfieldSelect';
 
-    const COLOR = 'InputfieldColor';
+	public const string ASM_SELECT = 'InputfieldAsmSelect';
 
-    /**
-     * @inheritdoc
-     *
-     * @return array
-     */
-    public static function getModuleInfo()
-    {
-        return [
-            'title' => 'Mystique',
-            'version' => '0.0.21',
-            'summary' => __('Mystique is a config file based field creation module for ProcessWire CMS/CMF by ALTI VE BIR.'),
-            'href' => 'https://www.altivebir.com',
-            'author' => 'İskender TOTOĞLU | @ukyo(community), @trk (Github), https://www.altivebir.com',
-            'requires' => [
-                'PHP>=7.0.0',
-                'ProcessWire>=3.0.0'
-            ],
-            'installs' => [
-                'FieldtypeMystique',
-                'InputfieldMystique'
-            ],
-            // 'permanent' => false,
-            // 'permission' => 'permission-name',
-            'permissions' => [],
-            'icon' => 'cogs',
-            'singular' => true,
-            'autoload' => true
-        ];
-    }
+	public const string INTEGER = 'InputfieldInteger';
 
-    /**
-     * @inheritDoc
-     */
-    public function __construct()
-    {
-        parent::__construct();
-    }
+	public const string FLOAT = 'InputfieldFloat';
+
+	public const string DATETIME = 'InputfieldDatetime';
+
+	public const string PAGE = 'InputfieldPage';
+
+	public const string IMAGE = 'InputfieldImage';
+
+	public const string FILE = 'InputfieldFile';
+
+	public const string ICON_PICKER = 'InputfieldFontIconPicker';
+
+	public const string ICON = 'InputfieldIcon';
+
+	public const string COLOR = 'InputfieldColor';
+
+	private bool $hooksRegistered = false;
+
+	public function __construct()
+	{
+		parent::__construct();
+		$this->registerNamespace();
+	}
+
+	public function wired(): void
+	{
+		parent::wired();
+		$this->registerNamespace();
+	}
+
+	public function init(): void
+	{
+		if ($this->hooksRegistered) {
+			return;
+		}
+		$this->hooksRegistered = true;
+
+		/** @var RepeaterAssetPreloader $preloader */
+		$preloader = $this->wire(new RepeaterAssetPreloader());
+		$preloader->register();
+
+		/** @var MystiqueFileAjaxHandler $ajaxHandler */
+		$ajaxHandler = $this->wire(new MystiqueFileAjaxHandler());
+		$ajaxHandler->register();
+
+		$pw = $this->wire();
+
+		// File lifecycle cleanup and cloning
+		$pw->addHookAfter('Pages::deleted', $this, 'hookPageDeleted');
+		$pw->addHookAfter('Pages::cloned', $this, 'hookPageCloned');
+		$pw->addHookAfter('Fields::deleted', $this, 'hookFieldDeleted');
+
+		// Resource cache invalidation
+		$pw->addHookAfter('Fields::saved', $this, 'hookFieldSaved');
+		$pw->addHookAfter('Modules::refresh', $this, 'hookModulesRefresh');
+	}
+
+	/**
+	 * Ensure lifecycle hooks are registered (supports mid-request dynamic installation).
+	 */
+	public function ensureInitialized(): void
+	{
+		$this->init();
+	}
+
+	public function hookPageDeleted(HookEvent $event): void
+	{
+		$page = $event->arguments(0);
+		if ($page instanceof Page && $page->id > 0) {
+			MystiqueFilesManager::deletePageFiles((int) $page->id, $event->wire());
+		}
+	}
+
+	public function hookPageCloned(HookEvent $event): void
+	{
+		$sourcePage = $event->arguments(0);
+		$clonedPage = $event->arguments(1);
+		if ($sourcePage instanceof Page && $clonedPage instanceof Page && $sourcePage->id > 0 && $clonedPage->id > 0) {
+			MystiqueFilesManager::clonePageFiles((int) $sourcePage->id, (int) $clonedPage->id, $event->wire());
+		}
+	}
+
+	public function hookFieldDeleted(HookEvent $event): void
+	{
+		$field = $event->arguments(0);
+		if ($field instanceof Field && $field->type instanceof FieldtypeMystique) {
+			MystiqueFilesManager::deleteFieldFiles($field->name, $event->wire());
+			$field->type->clearCache();
+		}
+	}
+
+	public function hookFieldSaved(HookEvent $event): void
+	{
+		$field = $event->arguments(0);
+		if ($field instanceof Field && $field->type instanceof FieldtypeMystique) {
+			$field->type->clearCache();
+		}
+	}
+
+	public function hookModulesRefresh(HookEvent $event): void
+	{
+		$pw = $event->wire();
+		if ($pw->modules->isInstalled('FieldtypeMystique')) {
+			/** @var FieldtypeMystique $ft */
+			$ft = $pw->modules->get('FieldtypeMystique');
+			$ft->clearCache();
+		}
+	}
+
+	private function registerNamespace(): void
+	{
+		$this->wire()->classLoader->addNamespace('Totoglu\\Mystique', __DIR__ . '/src/');
+	}
 }

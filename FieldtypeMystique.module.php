@@ -1,454 +1,523 @@
 <?php
 
+declare(strict_types=1);
+
 namespace ProcessWire;
 
-use Closure;
-use Altivebir\Mystique\Finder;
-use Altivebir\Mystique\FormManager;
-use Altivebir\Mystique\MystiqueValue;
+use Totoglu\Mystique\FormManager;
+use Totoglu\Mystique\MystiqueValue;
+use Totoglu\Mystique\Query\MystiqueQueryEngine;
+use Totoglu\Mystique\Query\SelectorInfoBuilder;
+use Totoglu\Mystique\Schema\ResourceRegistry;
+use Totoglu\Mystique\Support\SubfieldMigrationTools;
+use Totoglu\Mystique\Value\ValueSerializer;
 
 /**
- * Class FieldtypeMystique 
+ * Fieldtype storing config-driven Mystique dynamic subfields as queryable JSON.
  *
- * @author			: İskender TOTOĞLU, @ukyo (community), @trk (Github)
- * @website			: https://www.altivebir.com
- *
- * @package Altivebir\Mystique
+ * Delegates resource discovery & `filemtime`-fingerprinted caching to `ResourceRegistry`,
+ * DB serialization to `ValueSerializer`, type-aware selector queries to `MystiqueQueryEngine`,
+ * and Lister/Selector metadata to `SelectorInfoBuilder`.
  */
 class FieldtypeMystique extends Fieldtype
 {
-    const VERSION = '0.0.22';
+	private ?ResourceRegistry $registry = null;
 
-    /**
-     * @var string
-     */
-    protected $base = 'templates';
+	private ?ValueSerializer $serializer = null;
 
-    /**
-     * @var array
-     */
-    protected $resources = [];
+	private ?SubfieldMigrationTools $migrationTools = null;
 
-    /**
-     * @inheritdoc
-     *
-     * @return array
-     */
-    public static function getModuleInfo()
-    {
-        return [
-            'title' => 'Mystique',
-            'version' => self::VERSION,
-            'summary' => __('Mystique fields data for ProcessWire CMS/CMF by ALTI VE BIR.'),
-            'href' => 'https://www.altivebir.com',
-            'author' => 'İskender TOTOĞLU | @ukyo(community), @trk (Github), https://www.altivebir.com',
-            'requires' => [
-                'PHP>=7.0.0',
-                'ProcessWire>=3.0.0'
-            ],
-            'instals' => [
-                'InputfieldMystique'
-            ],
-            'icon' => 'cogs'
-        ];
-    }
+	/**
+	 * Per-request static schema metadata cache keyed by `schemaHash:langSignature`.
+	 *
+	 * @var array<string, array{values: array<string, mixed>, fieldTypes: array<string, mixed>}>
+	 */
+	private array $staticSchemaMetaCache = [];
 
-    /**
-     * @inheritdoc
-     */
-    public function __construct()
-    {
-        parent::__construct();
-
-        $this->wire('classLoader')->addNamespace('Altivebir\Mystique', __DIR__ . '/src');
-
-        $this->setResources();
-    }
-
-    public function init()
-    {
-        parent::init();
-
-        $this->wire()->addHookBefore('InputfieldRepeater::render', function (HookEvent $e) {
-            $object = $e->object;
-			$field = $object->hasField;
-			$page = $object->hasPage;
-            
-            /**
-             * @var Template|null $template
-             * @var Fieldgroup|null $fieldgroup
-             */
-            $template = $field->get('template_id') ? $this->wire()->templates->get($field->get('template_id')) : null;
-            $fieldgroup = $template ? $template->fieldgroup : null;
-            if ($fieldgroup) {
-                foreach ($fieldgroup as $field) {
-                    if (!$field->type instanceof FieldtypeMystique) {
-                        continue;
-                    }
-                    $resource = $field->type->loadResource($field->resource, $page, $field);
-                    $this->loadModuleFileAssets($resource['fields']);
-                }
-            }
-        });
-    }
-
-    /**
-     * Load Inputfield module file assets for repeater fields
-     *
-     * @param array $fields
-     * @return void
-     */
-    protected function loadModuleFileAssets(array $fields, array $loaded = [])
-    {
-        foreach ($fields as $field) {
-            $type = isset($field['type']) ? $field['type'] : 'text';
-            $fallback = isset($field['type_fallback']) ? $field['type_fallback'] : false;
-            if (strpos($type, 'Inputfield') === false) {
-                $type = 'Inputfield' . ucfirst($type);
-            }
-
-            if ($fallback && !$this->wire()->modules->isInstalled($type) && $this->wire()->modules->isInstalled($fallback)) {
-                $type = $fallback;
-            }
-
-            if (!$this->wire()->modules->isInstalled($type)) {
-                continue;
-            }
-
-            if (!in_array($type, ['InputfieldFieldset']) && !in_array($type, $loaded)) {
-                $loaded[] = $type;
-                $this->wire()->modules->loadModuleFileAssets($type);
-            }
-            
-            if (isset($field['children']) && is_array($field['children']) && $field['children']) {
-                $this->loadModuleFileAssets($field['children'], $loaded);
-            }
-        }
-    }
-
-    /**
-     * Get element resources
-     *
-     * @return void
-     */
-    protected function setResources()
-    {
-        $paths = join(',', array_filter([
-            $this->config->paths->templates,
-            $this->config->paths->siteModules . '*/',
-        ]));
-
-        $paths = "{{$paths}}configs/{Mystique.*.php,mystique.*.php,Mystique.*.json,mystique.*.json}";
-
-        $files = Finder::glob($paths);
-
-        foreach ($files as $file) {
-            
-            $base = strtolower(strtr(dirname(dirname($file)), [
-                dirname(dirname(dirname($file))) => '',
-                DIRECTORY_SEPARATOR => ''
-            ]));
-
-            $ext = pathinfo($file, PATHINFO_EXTENSION);
-
-            $name = strtolower(strtr($file, [
-                dirname($file) => '',
-                DIRECTORY_SEPARATOR => '',
-                'Mystique.' => '',
-                'mystique.' => '',
-                '.' . $ext => ''
-            ]));
-
-            $this->resources[$base][$name] = [
-                'path' => $file,
-                'caller' => $base . '.' . $name,
-                'base' => $base,
-                'name' => $name
-            ];
-        }
-    }
-
-    /**
-     * Get all resources as array list
-     *
-     * @return array
-     */
-    public function getResources(): array
-    {
-        return $this->resources;
-    }
-
-    /**
-     * Check and get element resource
-     *
-     * @param string $name
-     * 
-     * @return array
-     */
-    public function getResource(string $name): array
-    {
-        $base = '';
-
-        $explode = explode('.', $name);
-
-        if (isset($explode[1])) {
-            $base = $explode[0];
-            $name = $explode[1];
-        } else {
-            $base = $this->base;
-            $name = $name;
-        }
-
-        $resource = [
-            'path' => '',
-            'caller' => '',
-            'base' => '',
-            'name' => '',
-            'title' => '',
-            'fields' => []
-        ];
-
-        if ($base && $name) {
-            $resources = $this->getResources();
-
-            if (isset($resources[$base][$name])) {
-                $resource = array_merge($resource, $resources[$base][$name]);
-            }
-        }
-
-        return $resource;
-    }
-    
-    /**
-     * Load resource data
-     *
-     * @param string $name
-     * @param Page|null $page
-     * @param Field|null $field
-     * 
-     * @return array
-     */
-    public function loadResource(string $name, $page = null, $field = null, $value = null): array
-    {
-        $resource = $this->getResource($name);
-
-        if ($resource['path']) {
-
-            $file = $resource['path'];
-            $ext = pathinfo($file, PATHINFO_EXTENSION);
-
-            $data = [];
-
-            if ($ext == 'json') {
-                $data = json_decode(file_get_contents($file), true);
-            } else {
-                $data = require $file;
-
-                if ($data instanceof Closure) {
-                    if (!$page instanceof NullPage && $field instanceof Field && !$value) {
-                        $value = $this->___loadPageField($page, $field);
-                        $value = new MystiqueValue($value);
-                    }
-                    $data = $data($page, $field, $value);
-                }
-            }
-
-            if (isset($data['title']) && $data['title']) {
-                $resource['title'] = $data['title'];
-            }
-
-            $name = isset($data['name']) ? $data['name'] : basename($file);
-            $resource['title'] = $resource['title'] ?: $name;
-
-            $resource['fields'] = isset($data['fields']) && is_array($data['fields']) ? $data['fields'] : [];
-        }
-
-        return $resource;
-    }
-
-    /**
-     * @inheritdoc
-     */
-    public function getInputfield(Page $page, Field $field)
-    {
-        /**
-         * @var InputfieldMystique $inputField
-         */
-        $inputField = new InputfieldMystique($this);
-        $inputField->setEditedPage($page);
-        $inputField->setField($field);
-
-        return $inputField;
-    }
-
-    /**
-     * Get a blank value used by this FieldType
-     *
-     * @param Page $page
-     * @param Field $field
-     * @return MystiqueValue|int|object|string|null
-     * @throws WireException
-     */
-    public function getBlankValue(Page $page, Field $field)
-    {
-        $field = $page->id ? $page->template->fieldgroup->getField($field, true) : $field;
-
-        if($field->useJson && $field->jsonString) {
-            $resource = json_decode($field->jsonString, true);
-        } else {
-            $resource = $field->resource;
-        }
-
-        if ($resource) {
-            $resource = $this->loadResource($field->resource, $page, $field);
-        }
-
-        if (!is_array($resource) && !isset($resource['fields']) || !is_array($resource['fields'])) {
-            return new MystiqueValue();
-        }
-
-        $form = new FormManager([
-            'fields' => $resource['fields']
-        ]);
-
-        return new MystiqueValue($form->getValues(), $form->getFieldTypes());
-    }
-
-    /**
-     * @inheritdoc
-     */
-    public function sanitizeValue(Page $page, Field $field, $value)
-    {
-        // add support for $page->setAndSave('yourfield', ['foo'=>'bar']);
-        // to overwrite properties of the mystique field value
-        if(is_array($value)) {
-            $old = $page->get($field->name);
-            foreach($value as $k=>$v) $old->$k = $v;
-            $value = $old;
-        }
-        if ($value instanceof MystiqueValue) {
-            return $value;
-        }
-
-        return $this->getBlankValue($page, $field);
-    }
-
-    /**
-     * @inheritdoc
-     */
-    public function ___wakeupValue(Page $page, Field $field, $value)
-    {
-        $MystiqueValue = $this->getBlankValue($page, $field);
-
-        $data = $value ? json_decode($value, true) : [];
-
-        foreach ($MystiqueValue as $name => $val) {
-            $MystiqueValue->{$name} = array_key_exists($name, $data) ? $data[$name] : $val;
-        }
-
-        return $MystiqueValue;
-    }
-
-    /**
-     * @inheritdoc
-     */
-    public function ___sleepValue(Page $page, Field $field, $value)
-    {
-        if(!$value instanceof MystiqueValue) {
-            throw new WireException("Expecting an instance of MystiqueValue");
-        }
-        
-        return [
-            'data' => json_encode($value->getDataArray())
-        ];
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function ___getConfigAllowContext($field)
-    {
-        $fields = parent::___getConfigAllowContext($field);
-        $fields = array_merge($fields, ['hideWrap', 'allowImport', 'allowExport', 'useJson', 'jsonString', 'resource']);
-        
-        return $fields;
+	public function __construct()
+	{
+		self::ensureMystiqueLoaded();
+		parent::__construct();
+		self::ensureMystiqueLoaded($this);
 	}
 
-    /**
-     * @inheritdoc
-     */
-    public function getDatabaseSchema(Field $field)
-    {
-        $schema = parent::getDatabaseSchema($field);
+	public function wired(): void
+	{
+		parent::wired();
+		self::ensureMystiqueLoaded($this);
+	}
 
-        $schema['data'] = 'TEXT NOT NULL';
+	private static function ensureMystiqueLoaded(?Wire $context = null): void
+	{
+		$pw = $context !== null ? $context->wire() : ProcessWire::getCurrentInstance();
+		if ($pw instanceof ProcessWire && $pw->modules->isInstalled('Mystique')) {
+			$mystique = $pw->modules->getModule('Mystique', ['noPermissionCheck' => true, 'noInstall' => true, 'noThrow' => true]);
+			if ($mystique instanceof Mystique) {
+				$mystique->ensureInitialized();
+			}
+		}
+	}
 
-        $schema['keys']['data'] = 'FULLTEXT KEY `data` (`data`)';
+	public function getResourceRegistry(): ResourceRegistry
+	{
+		if ($this->registry === null) {
+			/** @var ResourceRegistry $registry */
+			$registry = $this->wire(new ResourceRegistry());
+			$this->registry = $registry;
+		}
 
-        if ($field->id) {
-            $this->updateDatabaseSchema($field, $schema);
-        }
-        
-        return $schema;
-    }
+		return $this->registry;
+	}
 
-    /**
-	 * Update the DB schema, if necessary
-	 * 
-	 * @param Field $field
-	 * @param array $schema
-	 *
+	public function getValueSerializer(): ValueSerializer
+	{
+		if ($this->serializer === null) {
+			/** @var ValueSerializer $serializer */
+			$serializer = $this->wire(new ValueSerializer());
+			$this->serializer = $serializer;
+		}
+
+		return $this->serializer;
+	}
+
+	public function getMigrationTools(): SubfieldMigrationTools
+	{
+		if ($this->migrationTools === null) {
+			/** @var SubfieldMigrationTools $tools */
+			$tools = $this->wire(new SubfieldMigrationTools());
+			$this->migrationTools = $tools;
+		}
+
+		return $this->migrationTools;
+	}
+
+	/**
+	 * Clear both in-memory and persistent `WireCache` resource caches.
 	 */
-    protected function updateDatabaseSchema(Field $field, array $schema)
-    {
+	public function clearCache(): void
+	{
+		$this->staticSchemaMetaCache = [];
+		$this->getResourceRegistry()->clearCache();
+	}
 
-		$requiredVersion = 1; 
-		$schemaVersion = (int) $field->get('schemaVersion'); 
+	/**
+	 * Reset in-memory resource discovery maps.
+	 */
+	public function resetResources(): void
+	{
+		$this->staticSchemaMetaCache = [];
+		$this->getResourceRegistry()->resetResources();
+	}
 
-		if($schemaVersion >= $requiredVersion) {
-			// already up-to-date
+	/**
+	 * Get all discovered Mystique resources grouped by base directory name.
+	 *
+	 * @return array<string, array<string, array{path: string, caller: string, base: string, name: string}>>
+	 */
+	public function getResources(): array
+	{
+		return $this->getResourceRegistry()->getResources();
+	}
+
+	/**
+	 * Look up metadata for a single resource by caller ("base.name") or short name ("name").
+	 *
+	 * @return array{path: string, caller: string, base: string, name: string, title: string, fields: array<string, array<string, mixed>>, schemaHash: string, isDynamic: bool}
+	 */
+	public function getResource(string $name): array
+	{
+		return $this->getResourceRegistry()->getResource($name);
+	}
+
+	/**
+	 * Load, expand `@fieldset:` imports, and return a compiled resource definition.
+	 *
+	 * @return array{path: string, caller: string, base: string, name: string, title: string, fields: array<string, array<string, mixed>>, schemaHash: string, isDynamic: bool}
+	 */
+	public function loadResource(string $name, ?Page $page = null, ?Field $field = null, ?MystiqueValue $value = null): array
+	{
+		return $this->getResourceRegistry()->loadResource($name, $page, $field, $value);
+	}
+
+	/**
+	 * Resolve the active resource definition for a Mystique Field (inline JSON or config file).
+	 *
+	 * @return array{path: string, caller: string, base: string, name: string, title: string, fields: array<string, array<string, mixed>>, schemaHash: string, isDynamic: bool}
+	 */
+	public function resolveFieldResource(Field $field, ?Page $page = null, ?MystiqueValue $value = null): array
+	{
+		return $this->getResourceRegistry()->resolveFieldResource($field, $page, $value);
+	}
+
+	/**
+	 * Transactionally rename a subfield key and its language variants in the database.
+	 */
+	public function renameSubfieldData(Field $field, string $oldName, string $newName): int
+	{
+		return $this->getMigrationTools()->renameSubfieldData($field, $oldName, $newName);
+	}
+
+	/**
+	 * Return companion Field class name for IDE settings autocompletion.
+	 *
+	 * @param array<string, mixed> $a
+	 */
+	public function getFieldClass(array $a = []): string
+	{
+		unset($a);
+		return 'MystiqueField';
+	}
+
+	public function getInputfield(Page $page, Field $field): Inputfield
+	{
+		/** @var InputfieldMystique $inputfield */
+		$inputfield = $this->wire()->modules->get('InputfieldMystique');
+		$inputfield->setFieldtype($this);
+		$inputfield->setEditedPage($page);
+		$inputfield->setField($field);
+
+		return $inputfield;
+	}
+
+	public function getBlankValue(Page $page, Field $field): MystiqueValue
+	{
+		$contextField = $this->resolveContextField($page, $field);
+		$resource = $this->resolveFieldResource($contextField, $page);
+
+		if ($resource['fields'] === []) {
+			/** @var MystiqueValue $empty */
+			$empty = $this->wire(new MystiqueValue());
+			$empty->setPage($page)->setField($contextField);
+
+			return $empty;
+		}
+
+		$meta = $this->resolveSchemaMeta($resource, $page, $contextField);
+
+		/** @var MystiqueValue $blank */
+		$blank = $this->wire(new MystiqueValue($meta['values'], $meta['fieldTypes']));
+		$blank->setPage($page)->setField($contextField);
+
+		return $blank;
+	}
+
+	/**
+	 * @param mixed $value
+	 */
+	public function sanitizeValue(Page $page, Field $field, $value): MystiqueValue
+	{
+		$contextField = $this->resolveContextField($page, $field);
+
+		if (is_string($value) && $value !== '') {
+			$decoded = json_decode($value, true, 64);
+			if (is_array($decoded)) {
+				$value = $decoded;
+			}
+		}
+
+		if (is_array($value)) {
+			$existing = $page->getUnformatted($field->name);
+			$target = $existing instanceof MystiqueValue
+				? $existing
+				: $this->getBlankValue($page, $contextField);
+
+			$target->setPage($page)->setField($contextField);
+			foreach ($value as $k => $v) {
+				if (is_string($k)) {
+					$target->set($k, $v);
+				}
+			}
+
+			return $target;
+		}
+
+		if ($value instanceof MystiqueValue) {
+			$value->setPage($page)->setField($contextField);
+			return $value;
+		}
+
+		return $this->getBlankValue($page, $contextField);
+	}
+
+	/**
+	 * @param mixed $value
+	 */
+	public function ___wakeupValue(Page $page, Field $field, $value): MystiqueValue
+	{
+		$contextField = $this->resolveContextField($page, $field);
+		$resource = $this->resolveFieldResource($contextField, $page);
+
+		$rawData = [];
+		if (is_string($value) && $value !== '') {
+			$decoded = json_decode($value, true, 64);
+			if (is_array($decoded)) {
+				$rawData = $decoded;
+			}
+		} elseif (is_array($value)) {
+			$rawData = $value;
+		}
+
+		if ($resource['fields'] === []) {
+			return $this->getValueSerializer()->wakeup($rawData, [], [], $page, $contextField);
+		}
+
+		$meta = $this->resolveSchemaMeta($resource, $page, $contextField);
+
+		return $this->getValueSerializer()->wakeup(
+			$rawData,
+			$meta['values'],
+			$meta['fieldTypes'],
+			$page,
+			$contextField
+		);
+	}
+
+	/**
+	 * @param mixed $value
+	 * @return array{data: string}
+	 * @throws WireException
+	 */
+	public function ___sleepValue(Page $page, Field $field, $value): array
+	{
+		if (!$value instanceof MystiqueValue) {
+			throw new WireException('Expecting an instance of MystiqueValue');
+		}
+
+		$contextField = $this->resolveContextField($page, $field);
+		$resource = $this->resolveFieldResource($contextField, $page, $value);
+		$fieldMeta = $value->getFieldTypes();
+
+		if ($resource['fields'] !== []) {
+			$meta = $this->resolveSchemaMeta($resource, $page, $contextField);
+			$fieldMeta = $meta['fieldTypes'];
+		}
+
+		$payload = $this->getValueSerializer()->sleep($value, $fieldMeta, $page, $contextField);
+
+		try {
+			$encoded = json_encode(
+				$payload,
+				JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR
+			);
+		} catch (\JsonException $e) {
+			throw new WireException('Failed to encode MystiqueValue to JSON: ' . $e->getMessage(), 0, $e);
+		}
+
+		return [
+			'data' => $encoded,
+		];
+	}
+
+	/**
+	 * @param mixed $value
+	 */
+	public function ___formatValue(Page $page, Field $field, $value): MystiqueValue
+	{
+		$contextField = $this->resolveContextField($page, $field);
+		if (!$value instanceof MystiqueValue) {
+			$value = $this->getBlankValue($page, $contextField);
+		}
+		$value->setPage($page)->setField($contextField);
+
+		return $value;
+	}
+
+	/**
+	 * Render a clean HTML markup summary of the Mystique field (or a single subfield).
+	 *
+	 * @param Page $page
+	 * @param Field $field
+	 * @param mixed $value
+	 * @param string $property
+	 */
+	public function ___markupValue(Page $page, Field $field, $value = null, $property = ''): string
+	{
+		if ($value === null) {
+			$value = $page->getUnformatted($field->name);
+		}
+		if (!$value instanceof MystiqueValue) {
+			$value = $this->getBlankValue($page, $field);
+		}
+
+		/** @var InputfieldMystique $inputfield */
+		$inputfield = $this->getInputfield($page, $field);
+		$inputfield->attr('name', $field->name);
+		$inputfield->setAttribute('value', $value);
+
+		if (is_string($property) && $property !== '') {
+			$resource = $this->resolveFieldResource($field, $page, $value);
+			if ($resource['fields'] !== []) {
+				/** @var FormManager $fm */
+				$fm = $this->wire(new FormManager([
+					'prefix' => $field->name . '_',
+					'fields' => $resource['fields'],
+				], $value->getDataArray(), $page, $field));
+				$propInput = $fm->getPropertyInputfield($property);
+				if ($propInput instanceof Inputfield) {
+					return (string) $propInput->renderValue();
+				}
+			}
+		}
+
+		return $inputfield->renderValue();
+	}
+
+	/**
+	 * @return list<string>
+	 */
+	public function ___getConfigAllowContext(Field $field): array
+	{
+		/** @var list<string> $fields */
+		$fields = parent::___getConfigAllowContext($field);
+
+		return array_values(array_unique(array_merge(
+			$fields,
+			['hideWrap', 'useEntityEncode', 'allowImport', 'allowExport', 'useJson', 'jsonString', 'resource']
+		)));
+	}
+
+	/**
+	 * @return array<string, mixed>
+	 */
+	public function getDatabaseSchema(Field $field): array
+	{
+		$dataType = SubfieldMigrationTools::normalizeDataType($field->get('dataType'));
+		$schema = parent::getDatabaseSchema($field);
+		$schema['data'] = strtoupper($dataType) . ' NOT NULL';
+
+		if ($dataType === 'json') {
+			unset($schema['keys']['data']);
+		} else {
+			$schema['keys']['data'] = 'FULLTEXT KEY `data` (`data`)';
+		}
+
+		if ($field->id > 0) {
+			$this->syncDatabaseSchema($field, $dataType);
+		}
+
+		return $schema;
+	}
+
+	/**
+	 * Synchronize existing table column type when `schemaVersion` upgrades or `dataType` changes.
+	 */
+	protected function syncDatabaseSchema(Field $field, string $targetDataType): void
+	{
+		$requiredVersion = 1;
+		$schemaVersion = (int) ($field->get('schemaVersion') ?? 0);
+		$currentDataType = (string) ($field->get('dataTypeNow') ?? '');
+
+		if ($schemaVersion >= $requiredVersion && ($currentDataType === '' || $currentDataType === $targetDataType)) {
 			return;
 		}
 
-		if($schemaVersion == 0) {
-            $schemaVersion = 1; 
-			$database = $this->wire('database');
-			$table = $database->escapeTable($field->getTable());
-			$query = $database->prepare("SHOW TABLES LIKE '$table'"); 
-			$query->execute();
-			$row = $query->fetch(\PDO::FETCH_NUM); 
-			$query->closeCursor();
-			if (!empty($row)) {
-                $sql = "ALTER TABLE {$field->getTable()} MODIFY data LONGTEXT NOT NULL";
-                $query = $this->wire('database')->prepare($sql);
-                $query->execute();
-                $this->message("Updated {$field->getTable()} database for LONGTEXT storage", Notice::log);
-            }
+		$updated = $this->getMigrationTools()->updateDatabaseSchema($field, $targetDataType);
+		if ($updated || $schemaVersion < $requiredVersion) {
+			$field->set('schemaVersion', $requiredVersion);
+			$field->set('dataTypeNow', $targetDataType);
+			$field->save();
+		}
+	}
+
+	/**
+	 * @param DatabaseQuerySelect $query
+	 * @param string $table
+	 * @param string $subfield
+	 * @param string $operator
+	 * @param mixed $value
+	 * @return DatabaseQuerySelect
+	 */
+	public function getMatchQuery($query, $table, $subfield, $operator, $value)
+	{
+		$queryField = $query->get('field');
+		if ($queryField instanceof Field) {
+			/** @var MystiqueQueryEngine $engine */
+			$engine = $this->wire(new MystiqueQueryEngine($queryField, $this));
+			return $engine->getMatchQuery($query, (string) $table, (string) $subfield, (string) $operator, $value);
 		}
 
-		$field->set('schemaVersion', $schemaVersion); 
-		$field->save();
-    }
-    
-    /**
-     * @inheritDoc
-     *
-     * @param DatabaseQuerySelect $query
-     * @param string $table
-     * @param string $subfield
-     * @param string $operator
-     * @param mixed $value
-     * 
-     * @return DatabaseQuery|DatabaseQuerySelect
-     */
-    public function getMatchQuery($query, $table, $subfield, $operator, $value)
-    {
-        /**
-         * @var MystiqueQuerySelectFulltext $ft
-         */
-        $ft = $this->wire(new \Altivebir\Mystique\MystiqueQuerySelectFulltext($query));
-        $ft->match($table, $subfield, $operator, $value);
+		/** @var \Totoglu\Mystique\MystiqueQuerySelectFulltext $ft */
+		$ft = $this->wire(new \Totoglu\Mystique\MystiqueQuerySelectFulltext($query));
+		$matchVal = is_array($value) || is_int($value) || is_string($value)
+			? $value
+			: (is_scalar($value) ? (string) $value : '');
+		$ft->match((string) $table, (string) $subfield, (string) $operator, $matchVal);
 
-        return $query;
-    }
+		return $query;
+	}
+
+	/**
+	 * Expose all Mystique dynamic subfields to ProcessWire Lister / InputfieldSelector.
+	 *
+	 * @param Field $field
+	 * @param array<string, mixed> $data
+	 * @return array<string, mixed>
+	 */
+	public function ___getSelectorInfo(Field $field, array $data = []): array
+	{
+		$baseInfo = parent::___getSelectorInfo($field, $data);
+
+		/** @var SelectorInfoBuilder $builder */
+		$builder = $this->wire(new SelectorInfoBuilder($field, $this));
+
+		return $builder->build($baseInfo);
+	}
+
+	/**
+	 * Resolve and cache static schema defaults & field-type metadata per request so bulk
+	 * `$pages->find()` wakeups avoid reconstructing `FormManager` for every page.
+	 *
+	 * @param array{path: string, caller: string, base: string, name: string, title: string, fields: array<string, array<string, mixed>>, schemaHash: string, isDynamic: bool} $resource
+	 * @return array{values: array<string, mixed>, fieldTypes: array<string, mixed>}
+	 */
+	private function resolveSchemaMeta(array $resource, Page $page, Field $field): array
+	{
+		$canCache = !$resource['isDynamic'] && $resource['schemaHash'] !== '';
+		$cacheKey = '';
+
+		if ($canCache) {
+			$langIds = [];
+			$languages = $this->wire()->languages;
+			if ($languages instanceof Languages) {
+				foreach ($languages as $lang) {
+					if ($lang instanceof Language && $lang->id > 0) {
+						$langIds[] = (string) $lang->id;
+					}
+				}
+			}
+			$cacheKey = $resource['schemaHash'] . ':' . implode(',', $langIds);
+			if (isset($this->staticSchemaMetaCache[$cacheKey])) {
+				return $this->staticSchemaMetaCache[$cacheKey];
+			}
+		}
+
+		/** @var FormManager $form */
+		$form = $this->wire(new FormManager([
+			'fields' => $resource['fields'],
+			'schemaHash' => $resource['schemaHash'],
+		], [], $page, $field));
+
+		$meta = [
+			'values' => $form->getValues(),
+			'fieldTypes' => $form->getFieldTypes(),
+		];
+
+		if ($canCache && $cacheKey !== '') {
+			$this->staticSchemaMetaCache[$cacheKey] = $meta;
+		}
+
+		return $meta;
+	}
+
+	private function resolveContextField(Page $page, Field $field): Field
+	{
+		if ($page->id > 0 && $page->template instanceof Template) {
+			$resolved = $page->template->fieldgroup->getField($field, true);
+			if ($resolved instanceof Field) {
+				return $resolved;
+			}
+		}
+
+		return $field;
+	}
 }
