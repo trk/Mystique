@@ -1,5 +1,7 @@
 # Mystique for ProcessWire
 
+> **Documentation:** [docs.totoglu.com/mystique/](https://docs.totoglu.com/mystique/)
+
 Config-driven dynamic field builder and JSON-backed storage module for ProcessWire CMS/CMF. Define structured subfield sets in static PHP arrays, dynamic PHP Closures, JSON config files, reusable `@fieldset:` partials, or inline field JSON — with native ProcessWire `Page`, `Pageimage`, `Pagefile`, multi-language, Repeater/RepeaterMatrix/Tab/AJAX support, and type-aware JSON selectors.
 
 ## Requirements
