@@ -1,7 +1,7 @@
 {
   "slug": "mystique",
   "title": "Mystique",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "qualityGate": "v2",
   "icon": "setting",
   "vectorIcon": "settings-2",
