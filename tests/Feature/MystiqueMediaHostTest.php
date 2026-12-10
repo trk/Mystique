@@ -222,6 +222,56 @@ test('MystiqueFileAjaxHandler enforces authentication, demo mode, and CSRF guard
 			$pw->config->demo = false;
 			$csrfRes = $handler->handleUploadRequest($get, $post);
 			expect($csrfRes['status'])->toBe(403);
+
+			// 4. Logged-in superuser with valid CSRF targeting a page that does NOT own the field -> 404
+			if ($pw->modules->isInstalled('FieldtypeMystique')) {
+				$tokenName = $pw->session->CSRF->getTokenName();
+				$tokenValue = $pw->session->CSRF->getTokenValue();
+				$pw->input->post->set($tokenName, $tokenValue);
+
+				$suffix = substr(bin2hex(random_bytes(4)), 0, 8);
+				$orphanFieldName = 'mystique_orphan_' . $suffix;
+				$orphanField = $pw->fields->makeItem(['type' => 'FieldtypeMystique', 'id' => 0, 'flags' => 0]);
+				$orphanField->name = $orphanFieldName;
+				$orphanField->label = 'Orphan Field';
+				$orphanField->set('useJson', true);
+				$orphanField->set('jsonString', json_encode([
+					'title' => 'Orphan',
+					'fields' => ['hero' => ['label' => 'Hero', 'type' => Mystique::IMAGE, 'maxFiles' => 1]],
+				], JSON_THROW_ON_ERROR));
+				$orphanField->save();
+				$savedOrphan = $pw->fields->get($orphanFieldName);
+
+				try {
+					$mismatchArr = [
+						'mystique_upload_page' => '1',
+						'mystique_upload_field' => $orphanFieldName,
+						'mystique_upload_subfield' => 'hero',
+					];
+					$mismatchGet = new WireInputData($mismatchArr);
+					$mismatchRes = $handler->handleUploadRequest($mismatchGet, $post);
+					expect($mismatchRes['status'])->toBe(404);
+
+					// 5. Repeater AJAX target resolution must resolve the repeater item page ID, not the parent page ID
+					$resolver = new \ReflectionMethod($handler, 'resolveRepeaterAjaxTarget');
+					$repeaterArr = [
+						'id' => '1',
+						'field' => $orphanFieldName . '_repeater9876_hero',
+					];
+					$repeaterGet = new WireInputData($repeaterArr);
+					$resolvedTarget = $resolver->invoke($handler, $repeaterGet);
+					expect($resolvedTarget)->toBeArray()
+						->and($resolvedTarget['mystique_upload_page'])->toBe('9876')
+						->and($resolvedTarget['mystique_upload_field'])->toBe($orphanFieldName)
+						->and($resolvedTarget['mystique_upload_subfield'])->toBe('hero')
+						->and($resolvedTarget['mystique_upload_prefix'])->toBe($orphanFieldName . '_repeater9876_');
+				} finally {
+					unset($pw->input->post[$tokenName]);
+					if ($savedOrphan instanceof Field && $savedOrphan->id > 0) {
+						$pw->fields->delete($savedOrphan);
+					}
+				}
+			}
 		}
 	} finally {
 		$pw->config->demo = $originalDemo;
