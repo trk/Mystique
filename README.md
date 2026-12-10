@@ -385,7 +385,7 @@ $empty = $pages->find('template=page, my_mystique.subtitle="", limit=25');
 - **Resource Path Isolation:** Config and `@fieldset:` discovery rejects symlinks and paths resolving outside `site/templates/` or `site/modules/`.
 - **Import Payload Limits:** JSON imports enforce a 1 MiB byte cap and depth 64.
 
-## Backward Compatibility & Upgrading
+## Compatibility & Upgrading
 
 - Existing user resource config files (`Mystique.*.php` / `Mystique.*.json`), flat JSON database payloads, `Mystique::*` constants, and template consumer APIs remain 100% compatible.
 - All internal PHP classes use the canonical `Totoglu\Mystique` namespace (update direct `use` imports if your code references `MystiqueValue` or `FormManager` directly).
