@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ProcessWire;
 
+use Totoglu\Mystique\Files\MystiqueFilesManager;
 use Totoglu\Mystique\FormManager;
 use Totoglu\Mystique\MystiqueValue;
 use Totoglu\Mystique\Query\MystiqueQueryEngine;
@@ -56,6 +57,13 @@ class FieldtypeMystique extends Fieldtype
 				$mystique->ensureInitialized();
 			}
 		}
+	}
+
+	public function ___uninstall(): void
+	{
+		$this->clearCache();
+		MystiqueFilesManager::clearHostCache();
+		parent::___uninstall();
 	}
 
 	public function getResourceRegistry(): ResourceRegistry
@@ -154,6 +162,9 @@ class FieldtypeMystique extends Fieldtype
 	 */
 	public function renameSubfieldData(Field $field, string $oldName, string $newName): int
 	{
+		if ((bool) $this->wire()->config->demo) {
+			throw new WirePermissionException('Changes are disabled in demo mode.');
+		}
 		return $this->getMigrationTools()->renameSubfieldData($field, $oldName, $newName);
 	}
 
@@ -403,6 +414,9 @@ class FieldtypeMystique extends Fieldtype
 	 */
 	protected function syncDatabaseSchema(Field $field, string $targetDataType): void
 	{
+		if ((bool) $this->wire()->config->demo) {
+			return;
+		}
 		$requiredVersion = 1;
 		$schemaVersion = (int) ($field->get('schemaVersion') ?? 0);
 		$currentDataType = (string) ($field->get('dataTypeNow') ?? '');

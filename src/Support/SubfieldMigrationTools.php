@@ -48,6 +48,10 @@ final class SubfieldMigrationTools extends Wire
 	 */
 	public function updateDatabaseSchema(Field $field, string $dataType): bool
 	{
+		if ((bool) $this->wire()->config->demo) {
+			return false;
+		}
+
 		$normalized = self::normalizeDataType($dataType);
 		$database = $this->wire()->database;
 		$table = $database->escapeTable($field->getTable());
@@ -91,6 +95,10 @@ final class SubfieldMigrationTools extends Wire
 	 */
 	public function renameSubfieldData(Field $field, string $oldName, string $newName): int
 	{
+		if ((bool) $this->wire()->config->demo) {
+			throw new \ProcessWire\WirePermissionException('Schema migrations are disabled in demo mode.');
+		}
+
 		if (preg_match(self::SUBFIELD_PATTERN, $oldName) !== 1) {
 			throw new WireException(sprintf('Invalid source subfield name "%s".', $oldName));
 		}

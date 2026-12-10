@@ -7,6 +7,7 @@ namespace ProcessWire;
 use Totoglu\Mystique\Form\RepeaterAssetPreloader;
 use Totoglu\Mystique\Files\MystiqueFileAjaxHandler;
 use Totoglu\Mystique\Files\MystiqueFilesManager;
+use Totoglu\Mystique\Schema\ResourceRegistry;
 
 /**
  * Core Mystique module registering the `Totoglu\Mystique` namespace, Inputfield type constants,
@@ -111,6 +112,9 @@ class Mystique extends WireData implements Module
 
 	public function hookPageDeleted(HookEvent $event): void
 	{
+		if ((bool) $event->wire()->config->demo) {
+			return;
+		}
 		$page = $event->arguments(0);
 		if ($page instanceof Page && $page->id > 0) {
 			MystiqueFilesManager::deletePageFiles((int) $page->id, $event->wire());
@@ -119,6 +123,9 @@ class Mystique extends WireData implements Module
 
 	public function hookPageCloned(HookEvent $event): void
 	{
+		if ((bool) $event->wire()->config->demo) {
+			return;
+		}
 		$sourcePage = $event->arguments(0);
 		$clonedPage = $event->arguments(1);
 		if ($sourcePage instanceof Page && $clonedPage instanceof Page && $sourcePage->id > 0 && $clonedPage->id > 0) {
@@ -128,6 +135,9 @@ class Mystique extends WireData implements Module
 
 	public function hookFieldDeleted(HookEvent $event): void
 	{
+		if ((bool) $event->wire()->config->demo) {
+			return;
+		}
 		$field = $event->arguments(0);
 		if ($field instanceof Field && $field->type instanceof FieldtypeMystique) {
 			MystiqueFilesManager::deleteFieldFiles($field->name, $event->wire());
@@ -137,6 +147,9 @@ class Mystique extends WireData implements Module
 
 	public function hookFieldSaved(HookEvent $event): void
 	{
+		if ((bool) $event->wire()->config->demo) {
+			return;
+		}
 		$field = $event->arguments(0);
 		if ($field instanceof Field && $field->type instanceof FieldtypeMystique) {
 			$field->type->clearCache();
@@ -145,11 +158,23 @@ class Mystique extends WireData implements Module
 
 	public function hookModulesRefresh(HookEvent $event): void
 	{
+		if ((bool) $event->wire()->config->demo) {
+			return;
+		}
 		$pw = $event->wire();
 		if ($pw->modules->isInstalled('FieldtypeMystique')) {
 			/** @var FieldtypeMystique $ft */
 			$ft = $pw->modules->get('FieldtypeMystique');
 			$ft->clearCache();
+		}
+	}
+
+	public function ___uninstall(): void
+	{
+		MystiqueFilesManager::clearHostCache();
+		if (!(bool) $this->wire()->config->demo) {
+			$this->wire()->cache->deleteFor(ResourceRegistry::CACHE_NAMESPACE);
+			MystiqueFilesManager::cleanupEmptyRoot($this);
 		}
 	}
 

@@ -140,7 +140,7 @@ class MystiqueFilesManager extends PagefilesManager
 		$host = self::forTarget($hostPageId, $fieldName, $subfieldName, $context);
 		$pw = $context->wire();
 
-		if ($storedItems !== []) {
+		if ($storedItems !== [] && !(bool) $pw->config->demo) {
 			$host->filesManager()->createPath();
 		}
 
@@ -244,7 +244,7 @@ class MystiqueFilesManager extends PagefilesManager
 	 */
 	public static function sleepPagefiles(Pagefiles|Pagefile $pagefiles): array
 	{
-		if ($pagefiles instanceof Pagefiles) {
+		if ($pagefiles instanceof Pagefiles && !(bool) $pagefiles->wire()->config->demo) {
 			// Flush queued deletes and renames on disk
 			$pagefiles->hookPageSave();
 		}
@@ -298,7 +298,7 @@ class MystiqueFilesManager extends PagefilesManager
 		array $activeBasenames,
 		Wire $context,
 	): void {
-		if ($hostPageId <= 0) {
+		if ($hostPageId <= 0 || (bool) $context->wire()->config->demo) {
 			return;
 		}
 
@@ -309,7 +309,7 @@ class MystiqueFilesManager extends PagefilesManager
 		$rootBase = self::mystiqueRootPath($context);
 		$targetDir = $rootBase . $hostPageId . '/' . $fieldName . '/' . $subfieldName . '/';
 
-		if (!is_dir($targetDir) || is_link(rtrim($targetDir, '/'))) {
+		if (!is_dir($targetDir) || !self::isWithinRoot($targetDir, $rootBase)) {
 			return;
 		}
 
@@ -369,13 +369,13 @@ class MystiqueFilesManager extends PagefilesManager
 	 */
 	public static function deletePageFiles(int $pageId, Wire $context): void
 	{
-		if ($pageId <= 0) {
+		if ($pageId <= 0 || (bool) $context->wire()->config->demo) {
 			return;
 		}
 
 		$rootBase = self::mystiqueRootPath($context);
 		$pageDir = $rootBase . $pageId . '/';
-		if (is_dir($pageDir) && !is_link(rtrim($pageDir, '/'))) {
+		if (is_dir($pageDir) && self::isWithinRoot($pageDir, $rootBase)) {
 			$context->wire()->files->rmdir($pageDir, true, ['limitPath' => $rootBase]);
 		}
 	}
@@ -385,7 +385,7 @@ class MystiqueFilesManager extends PagefilesManager
 	 */
 	public static function clonePageFiles(int $sourcePageId, int $targetPageId, Wire $context): void
 	{
-		if ($sourcePageId <= 0 || $targetPageId <= 0 || $sourcePageId === $targetPageId) {
+		if ($sourcePageId <= 0 || $targetPageId <= 0 || $sourcePageId === $targetPageId || (bool) $context->wire()->config->demo) {
 			return;
 		}
 
@@ -393,7 +393,7 @@ class MystiqueFilesManager extends PagefilesManager
 		$sourceDir = $rootBase . $sourcePageId . '/';
 		$targetDir = $rootBase . $targetPageId . '/';
 
-		if (!is_dir($sourceDir) || is_link(rtrim($sourceDir, '/'))) {
+		if (!is_dir($sourceDir) || !self::isWithinRoot($sourceDir, $rootBase)) {
 			return;
 		}
 
@@ -407,7 +407,7 @@ class MystiqueFilesManager extends PagefilesManager
 	 */
 	public static function deleteFieldFiles(string $fieldName, Wire $context): void
 	{
-		if ($fieldName === '' || preg_match(self::SEGMENT_PATTERN, $fieldName) !== 1) {
+		if ($fieldName === '' || preg_match(self::SEGMENT_PATTERN, $fieldName) !== 1 || (bool) $context->wire()->config->demo) {
 			return;
 		}
 
@@ -426,15 +426,64 @@ class MystiqueFilesManager extends PagefilesManager
 			if (!ctype_digit($pageDir)) {
 				continue;
 			}
-			$fieldDir = $rootBase . $pageDir . '/' . $fieldName . '/';
-			if (is_dir($fieldDir) && !is_link(rtrim($fieldDir, '/'))) {
+			$pagePath = $rootBase . $pageDir . '/';
+			$fieldDir = $pagePath . $fieldName . '/';
+			if (is_dir($fieldDir) && self::isWithinRoot($fieldDir, $rootBase)) {
 				$files->rmdir($fieldDir, true, ['limitPath' => $rootBase]);
+				if (is_dir($pagePath) && self::isWithinRoot($pagePath, $rootBase)) {
+					$remaining = array_diff(scandir($pagePath) ?: [], ['.', '..']);
+					if ($remaining === []) {
+						$files->rmdir($pagePath, true, ['limitPath' => $rootBase]);
+					}
+				}
 			}
+		}
+	}
+
+	/**
+	 * Remove the root `site/assets/files/mystique/` directory if it exists and is empty.
+	 */
+	public static function cleanupEmptyRoot(Wire $context): void
+	{
+		if ((bool) $context->wire()->config->demo) {
+			return;
+		}
+
+		$filesBase = rtrim((string) $context->wire()->config->paths->files, '/') . '/';
+		$rootBase = self::mystiqueRootPath($context);
+		if (!is_dir($rootBase) || !self::isWithinRoot($rootBase, $filesBase)) {
+			return;
+		}
+
+		$remaining = array_diff(scandir($rootBase) ?: [], ['.', '..']);
+		if ($remaining === []) {
+			$context->wire()->files->rmdir($rootBase, true, ['limitPath' => $filesBase]);
 		}
 	}
 
 	public static function mystiqueRootPath(Wire $context): string
 	{
 		return rtrim((string) $context->wire()->config->paths->files, '/') . '/mystique/';
+	}
+
+	/**
+	 * Verify that `$path` is not a symlink and resolves strictly within `$rootBase`.
+	 */
+	private static function isWithinRoot(string $path, string $rootBase): bool
+	{
+		$trimmedPath = rtrim($path, '/\\');
+		if ($trimmedPath === '' || is_link($trimmedPath)) {
+			return false;
+		}
+
+		$realRoot = realpath($rootBase);
+		$realPath = realpath($trimmedPath);
+		if ($realRoot === false || $realPath === false) {
+			return false;
+		}
+
+		$normalizedRoot = rtrim($realRoot, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
+
+		return str_starts_with($realPath . DIRECTORY_SEPARATOR, $normalizedRoot) && $realPath !== rtrim($realRoot, DIRECTORY_SEPARATOR);
 	}
 }

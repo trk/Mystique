@@ -124,7 +124,7 @@ final class MystiqueQueryEngine extends Wire
 						"`{$fieldTable}` AS `{$escapedTable}` ON `{$escapedTable}`.pages_id=pages.id " .
 						"AND (JSON_CONTAINS(`{$escapedTable}`.`data`, {$jsonBindKey})=1 OR {$unquotedExpr}={$scalarBindKey})"
 					);
-					$parentQueryObj->where($operator === '!=' ? "`{$escapedTable}`.pages_id IS NULL" : "`{$escapedTable}`.pages_id IS NOT NULL");
+					$parentQueryObj->where($not ? "`{$escapedTable}`.pages_id IS NULL" : "`{$escapedTable}`.pages_id IS NOT NULL");
 
 					return $query;
 				}
@@ -142,12 +142,14 @@ final class MystiqueQueryEngine extends Wire
 							"AND ({$unquotedExpr} IS NOT NULL AND {$unquotedExpr}!='')"
 						);
 					}
-					$parentQueryObj->where($operator === '=' ? "`{$escapedTable}`.pages_id IS NULL" : "`{$escapedTable}`.pages_id IS NOT NULL");
+					$isEmptyMatch = ($operator === '=') !== $selectorNot;
+					$parentQueryObj->where($isEmptyMatch ? "`{$escapedTable}`.pages_id IS NULL" : "`{$escapedTable}`.pages_id IS NOT NULL");
 
 					return $query;
 				}
 
-				if ($operator === '=') {
+				$isEmptyMatch = ($operator === '=') !== $selectorNot;
+				if ($isEmptyMatch) {
 					$query->where("({$unquotedExpr}='' OR {$unquotedExpr} IS NULL)");
 				} else {
 					$query->where("({$unquotedExpr} IS NOT NULL AND {$unquotedExpr}!='')");
@@ -157,8 +159,8 @@ final class MystiqueQueryEngine extends Wire
 			}
 		}
 
-		// 2. Scalar `!=` with proper LEFT JOIN IS NULL semantics (matches pages missing the Mystique row or key)
-		if ($operator === '!=' && $parentQueryObj !== null) {
+		// 2. Scalar `!=` (or negated `=`) with proper LEFT JOIN IS NULL semantics (matches pages missing the Mystique row or key)
+		if (($operator === '!=' || ($operator === '=' && $selectorNot)) && $parentQueryObj !== null) {
 			if (($isInteger || $isFloat) && is_numeric($strVal)) {
 				$bindKey = $query->bindValueGetKey($isInteger ? (int) $strVal : (float) $strVal);
 				$castExpr = $isInteger ? "CAST({$unquotedExpr} AS SIGNED)" : "CAST({$unquotedExpr} AS DECIMAL(20,6))";

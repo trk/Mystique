@@ -75,7 +75,9 @@ final class ResourceRegistry extends Wire
 	{
 		$this->resetResources();
 		$this->compiledCache = [];
-		$this->wire()->cache->deleteFor(self::CACHE_NAMESPACE);
+		if (!(bool) $this->wire()->config->demo) {
+			$this->wire()->cache->deleteFor(self::CACHE_NAMESPACE);
+		}
 	}
 
 	/**
@@ -606,7 +608,9 @@ final class ResourceRegistry extends Wire
 		];
 
 		$this->compiledCache[$cacheKey] = $payload;
-		$this->wire()->cache->saveFor(self::CACHE_NAMESPACE, $cacheKey, $payload, WireCache::expireNever);
+		if (!(bool) $this->wire()->config->demo) {
+			$this->wire()->cache->saveFor(self::CACHE_NAMESPACE, $cacheKey, $payload, WireCache::expireNever);
+		}
 	}
 
 	/**

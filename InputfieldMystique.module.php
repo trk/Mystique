@@ -212,7 +212,8 @@ class InputfieldMystique extends Inputfield
 		$fieldLabel = $field->label !== '' ? $field->label : $field->name;
 		$inputPrefix = $this->resolveBaseInputName($field);
 
-		if ((bool) $field->get('allowImport')) {
+		$isDemo = (bool) $this->wire()->config->demo;
+		if (!$isDemo && (bool) $field->get('allowImport')) {
 			/** @var InputfieldTextarea $import */
 			$import = $modules->get('InputfieldTextarea');
 			$import->collapsed = Inputfield::collapsedYes;
@@ -224,7 +225,7 @@ class InputfieldMystique extends Inputfield
 			$wrapper->add($import);
 		}
 
-		if ((bool) $field->get('allowExport')) {
+		if (!$isDemo && (bool) $field->get('allowExport')) {
 			/** @var InputfieldTextarea $export */
 			$export = $modules->get('InputfieldTextarea');
 			$export->collapsed = Inputfield::collapsedYes;
@@ -283,6 +284,9 @@ class InputfieldMystique extends Inputfield
 	 */
 	public function ___processInput(WireInputData $input)
 	{
+		if ((bool) $this->wire()->config->demo) {
+			return $this;
+		}
 		$page = $this->getEditedPage();
 		$field = $this->getField();
 
@@ -711,11 +715,13 @@ class InputfieldMystique extends Inputfield
 			$isActive = $index === 0;
 			$activeClass = $isActive ? ' uk-active is-active' : '';
 			$ariaSelected = $isActive ? 'true' : 'false';
+			$tabIndex = $isActive ? '0' : '-1';
 			$hiddenAttr = $isActive ? '' : ' hidden';
+			$tabTriggerId = $tabId . '_tab';
 
 			$navItems[] =
 				"<li class='mystique-tab-item{$activeClass}' role='presentation'>" .
-				"<a href='#{$tabId}' role='tab' aria-selected='{$ariaSelected}' aria-controls='{$tabId}' data-mystique-tab-trigger='{$tabId}'>{$tabLabel}</a>" .
+				"<a id='{$tabTriggerId}' href='#{$tabId}' role='tab' tabindex='{$tabIndex}' aria-selected='{$ariaSelected}' aria-controls='{$tabId}' data-mystique-tab-trigger='{$tabId}'>{$tabLabel}</a>" .
 				"</li>";
 
 			/** @var InputfieldWrapper $paneWrapper */
@@ -727,7 +733,7 @@ class InputfieldMystique extends Inputfield
 			}
 
 			$panes[] =
-				"<div id='{$tabId}' class='mystique-tab-pane{$activeClass}' role='tabpanel' data-mystique-tab-pane='{$tabId}'{$hiddenAttr}>" .
+				"<div id='{$tabId}' class='mystique-tab-pane{$activeClass}' role='tabpanel' aria-labelledby='{$tabTriggerId}' data-mystique-tab-pane='{$tabId}'{$hiddenAttr}>" .
 				$paneWrapper->render() .
 				"</div>";
 		}

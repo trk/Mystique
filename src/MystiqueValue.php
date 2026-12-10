@@ -429,7 +429,7 @@ class MystiqueValue extends WireData
 	}
 
 	/**
-	 * Backward-compatible alias for `getPageFieldsAsPage()`.
+	 * Shorthand accessor for `getPageFieldsAsPage()`.
 	 *
 	 * @return array<string, int>
 	 */

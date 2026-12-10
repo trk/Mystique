@@ -21,7 +21,7 @@ use function ProcessWire\wireDate;
  * Canonical DB-to-Schema serializer and deserializer for `FieldtypeMystique`.
  *
  * Keeps persisted flat JSON rows synchronized with the active schema while
- * remaining 100% compatible with legacy flat Mystique JSON payloads.
+ * keeping flat JSON payloads clean and compact.
  */
 final class ValueSerializer extends Wire
 {

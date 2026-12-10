@@ -73,7 +73,10 @@ final class MystiqueFileAjaxHandler extends Wire
 	private function resolveRepeaterAjaxTarget(WireInputData $get): ?array
 	{
 		$pw = $this->wire();
-		$rawHeader = (string) ($pw->input->server('HTTP_X_FIELDNAME') ?: $get->text('field'));
+		$headerField = isset($_SERVER['HTTP_X_FIELDNAME']) && is_string($_SERVER['HTTP_X_FIELDNAME'])
+			? trim($_SERVER['HTTP_X_FIELDNAME'])
+			: '';
+		$rawHeader = $headerField !== '' ? $headerField : (string) $get->text('field');
 		if ($rawHeader === '' || preg_match('/^([A-Za-z0-9_]+)_repeater(\d+)_([A-Za-z0-9_-]+)$/', $rawHeader, $match) !== 1) {
 			return null;
 		}
@@ -87,10 +90,7 @@ final class MystiqueFileAjaxHandler extends Wire
 			return null;
 		}
 
-		$pageId = (int) $get->int('id');
-		if ($pageId <= 0) {
-			$pageId = $repeaterItemId;
-		}
+		$pageId = $repeaterItemId > 0 ? $repeaterItemId : (int) $get->int('id');
 
 		return [
 			'InputfieldFileAjax' => '1',
@@ -160,7 +160,13 @@ final class MystiqueFileAjaxHandler extends Wire
 		$hostPage = $pw->pages->get($pageId);
 		$field = $pw->fields->get($fieldName);
 
-		if (!$hostPage instanceof Page || $hostPage->id <= 0 || !$field instanceof Field || !$field->type instanceof FieldtypeMystique) {
+		if (
+			!$hostPage instanceof Page
+			|| $hostPage->id <= 0
+			|| !$field instanceof Field
+			|| !$field->type instanceof FieldtypeMystique
+			|| !$hostPage->hasField($field)
+		) {
 			return [
 				'status' => 404,
 				'payload' => [[
