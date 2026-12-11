@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace ProcessWire;
 
-return [
+$info = [
 	'title' => 'Mystique',
 	'version' => 102,
 	'summary' => 'Provides dynamic config-driven form inputs for FieldtypeMystique in ProcessWire.',
@@ -20,3 +20,5 @@ return [
 	'singular' => false,
 	'autoload' => false,
 ];
+
+return $info;

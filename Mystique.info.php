@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace ProcessWire;
 
-return [
+$info = [
 	'title' => 'Mystique',
 	'version' => 102,
 	'summary' => 'Config-driven dynamic field builder and JSON-backed storage module for ProcessWire.',
@@ -23,3 +23,5 @@ return [
 	'singular' => true,
 	'autoload' => true,
 ];
+
+return $info;

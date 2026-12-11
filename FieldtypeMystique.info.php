@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace ProcessWire;
 
-return [
+$info = [
 	'title' => 'Mystique',
 	'version' => 102,
 	'summary' => 'Stores config-driven Mystique dynamic subfield values as queryable JSON in ProcessWire.',
@@ -22,3 +22,5 @@ return [
 	'singular' => true,
 	'autoload' => false,
 ];
+
+return $info;
