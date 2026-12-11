@@ -6,7 +6,7 @@ namespace ProcessWire;
 
 $info = [
 	'title' => 'Mystique',
-	'version' => 102,
+	'version' => 103,
 	'summary' => 'Stores config-driven Mystique dynamic subfield values as queryable JSON in ProcessWire.',
 	'href' => 'https://github.com/trk/Mystique',
 	'author' => 'Iskender TOTOGLU @trk @ukyo',

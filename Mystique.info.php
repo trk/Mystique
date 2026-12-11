@@ -6,7 +6,7 @@ namespace ProcessWire;
 
 $info = [
 	'title' => 'Mystique',
-	'version' => 102,
+	'version' => 103,
 	'summary' => 'Config-driven dynamic field builder and JSON-backed storage module for ProcessWire.',
 	'href' => 'https://github.com/trk/Mystique',
 	'author' => 'Iskender TOTOGLU @trk @ukyo',

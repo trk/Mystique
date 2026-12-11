@@ -1,5 +1,15 @@
 # Release notes for Mystique Module
 
+## v1.0.3
+
+### Fixed
+
+- Fixed GitHub Issue #22: populated `$info = [...];` alongside `return $info;` in `Mystique.info.php`, `FieldtypeMystique.info.php`, and `InputfieldMystique.info.php` so ProcessWire `3.0.210–3.0.26x` `ModulesInfo::getModuleInfoExternal()` loads module metadata without triggering `Invalid PHP module info file` errors
+
+### Added
+
+- Added `tests/Unit/ModuleInfoTest.php` regression tests verifying both `$info` scope population and `return` compatibility across all three `*.info.php` files
+
 ## v1.0.1
 
 ### Fixed
